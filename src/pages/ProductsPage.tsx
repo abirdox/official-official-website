@@ -53,7 +53,7 @@ const ProductsPage = () => {
                   transition={{ duration: 0.6 }}
                   viewport={{ once: true }}
                 >
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-600 dark:text-brand-protoss text-sm font-medium mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-700 dark:text-brand-protoss text-sm font-medium mb-4">
                     <Package className="h-4 w-4 mr-2" />
                     Product Catalog
                   </span>
@@ -117,7 +117,7 @@ const ProductsPage = () => {
                             <span />
                           )}
                           {product.is_free ? (
-                            <span className="text-green-600 dark:text-green-400 font-medium">Free</span>
+                            <span className="text-green-700 dark:text-green-400 font-medium">Free</span>
                           ) : product.price != null ? (
                             <span className="text-gray-900 dark:text-white font-bold">
                               {formatMoney(Number(product.price), product.currency)}

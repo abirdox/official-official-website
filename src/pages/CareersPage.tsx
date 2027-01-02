@@ -132,7 +132,7 @@ const CareersPage = () => {
       
       {/* Why Join Section */}
       {whyJoin && whyJoin.items.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50 dark:bg-night-950">
+        <section className="relative overflow-hidden py-16 md:py-24 section-alt">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <SectionIntro section={whyJoin} />

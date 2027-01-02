@@ -7,8 +7,15 @@
    the visitor picked light. */
 html:not(.dark),
 html:not(.dark) body {
-  background-color: #ffffff;
+  background-color: #f7f9fe;
   color: #111827;
+}
+/* Light theme: airy page with soft brand glows instead of flat white. */
+html:not(.dark) body {
+  background-image: radial-gradient(1100px 560px at 90% -8%, rgba(0, 168, 255, 0.10), transparent 60%),
+    radial-gradient(900px 520px at -8% 28%, rgba(156, 136, 255, 0.10), transparent 60%),
+    radial-gradient(800px 500px at 50% 110%, rgba(72, 126, 176, 0.08), transparent 60%);
+  background-attachment: fixed;
 }
 
 /* Dark theme base: deep navy page background + inherited text colour. */
@@ -22,7 +29,20 @@ html.dark body {
 @layer components {
   /* Glassy card surface in dark mode (light mode keeps its white card). */
   .glass {
-    @apply dark:bg-night-800/60 dark:backdrop-blur-md dark:border dark:border-white/10 dark:shadow-glass;
+    @apply border border-slate-200/70 dark:bg-night-800/60 dark:backdrop-blur-md dark:border-white/10 dark:shadow-glass;
+  }
+
+  /* Alternate section band: brand-tinted wash + dot grid (light), deep navy + faint dots (dark). */
+  .section-alt {
+    background-color: #eef4ff;
+    background-image: radial-gradient(rgba(39, 60, 117, 0.09) 1px, transparent 1px),
+      linear-gradient(180deg, #eef5ff 0%, #f3f0ff 100%);
+    background-size: 22px 22px, 100% 100%;
+  }
+  html.dark .section-alt {
+    background-color: #070b1a;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 22px 22px;
   }
 
   /* Hover lift + brand glow for cards. */
@@ -32,6 +52,9 @@ html.dark body {
   .card-hover:hover {
     transform: translateY(-4px);
     box-shadow: 0 18px 40px -18px rgba(39, 60, 117, 0.35), 0 0 0 1px rgba(0, 168, 255, 0.12);
+  }
+  html:not(.dark) .card-hover:hover {
+    border-color: rgba(0, 168, 255, 0.35);
   }
   html.dark .card-hover:hover {
     @apply shadow-glow;

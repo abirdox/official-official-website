@@ -187,8 +187,9 @@ const HomePage = () => {
 
       {/* Services Section */}
       {servicesIntro && services.length > 0 && (
-        <section className="relative overflow-hidden py-16 md:py-24 bg-gray-50 dark:bg-night-950">
+        <section className="relative overflow-hidden py-16 md:py-24 section-alt">
           <Aurora intensity="subtle" />
+          <Particles density={0.5} maxParticles={60} />
           <div className="container mx-auto px-4 relative">
             <Reveal className="text-center mb-16">
               {servicesIntro.heading && <h2 className="text-3xl md:text-4xl font-bold mb-4">{servicesIntro.heading}</h2>}
@@ -359,7 +360,7 @@ const HomePage = () => {
 
       {/* FAQ Section */}
       {faqIntro && faqs.length > 0 && (
-        <section className="relative overflow-hidden py-16 md:py-24 bg-gray-50 dark:bg-night-950">
+        <section className="relative overflow-hidden py-16 md:py-24 section-alt">
           <Aurora intensity="subtle" />
           <div className="container mx-auto px-4 relative">
             <div className="max-w-3xl mx-auto">

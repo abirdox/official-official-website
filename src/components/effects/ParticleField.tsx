@@ -51,8 +51,8 @@ const ParticleField = ({
     let inView = true;
     let pageVisible = !document.hidden;
     const mouse = { x: -9999, y: -9999, active: false };
-    const dotAlpha = light ? 0.45 : 0.8;
-    const lineAlpha = light ? 0.18 : 0.35;
+    const dotAlpha = light ? 0.55 : 0.8;
+    const lineAlpha = light ? 0.22 : 0.35;
 
     const seed = () => {
       const small = width < 640;

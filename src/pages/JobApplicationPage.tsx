@@ -310,7 +310,7 @@ const JobApplicationPage = () => {
                     >
                       <Upload className="h-10 w-10 text-gray-400 mx-auto mb-4" />
                       <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Click to upload or drag and drop</p>
-                      <p className="text-xs text-gray-400">PDF or Word Document (Max 5MB)</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">PDF or Word Document (Max 5MB)</p>
                       
                       <input
                         type="file"

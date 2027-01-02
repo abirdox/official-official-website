@@ -26,7 +26,7 @@ const Avatar = ({ member, size }: { member: Member; size: string }) =>
   member.profile_image_url ? (
     <img src={member.profile_image_url} alt={member.name} className={`${size} rounded-full object-cover`} loading="lazy" />
   ) : (
-    <div className={`${size} rounded-full bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-600 dark:text-brand-protoss flex items-center justify-center text-3xl font-bold`}>
+    <div className={`${size} rounded-full bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-700 dark:text-brand-protoss flex items-center justify-center text-3xl font-bold`}>
       {initials(member.name)}
     </div>
   );
@@ -317,7 +317,7 @@ const TeamPage = () => {
 
       {/* Values Section */}
       {values && values.items.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50 dark:bg-night-950">
+        <section className="relative overflow-hidden py-16 md:py-24 section-alt">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <SectionIntro section={values} />

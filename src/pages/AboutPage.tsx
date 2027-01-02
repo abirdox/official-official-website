@@ -74,7 +74,7 @@ const AboutPage = () => {
       
       {/* Story Section */}
       {hasStory && story && (
-        <section className="py-16 md:py-24 bg-gray-50 dark:bg-night-950">
+        <section className="relative overflow-hidden py-16 md:py-24 section-alt">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="flex flex-col md:flex-row items-center">
