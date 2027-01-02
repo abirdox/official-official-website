@@ -53,18 +53,18 @@ const CareersPage = () => {
             {isLoading ? (
               <div className="space-y-6">
                 {[1, 2, 3].map((i) => (
-                  <div key={i} className="bg-white p-8 rounded-lg shadow-md animate-pulse">
-                    <div className="h-8 bg-gray-200 rounded w-3/4 mb-4"></div>
-                    <div className="h-4 bg-gray-200 rounded mb-6 w-1/2"></div>
-                    <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                    <div className="h-4 bg-gray-200 rounded mb-6 w-3/4"></div>
-                    <div className="h-10 bg-gray-200 rounded w-1/3"></div>
+                  <div key={i} className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md animate-pulse">
+                    <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-4"></div>
+                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-6 w-1/2"></div>
+                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-6 w-3/4"></div>
+                    <div className="h-10 bg-gray-200 dark:bg-gray-700 rounded w-1/3"></div>
                   </div>
                 ))}
               </div>
             ) : error ? (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 p-4 rounded-lg">
                 {error}
               </div>
             ) : jobs.length > 0 ? (
@@ -72,13 +72,13 @@ const CareersPage = () => {
                 {jobs.map((job) => {
                   const summary = stripHtml(job.description, 300);
                   return (
-                    <div key={job.id} className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                    <div key={job.id} className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow">
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
-                        <h3 className="text-2xl font-bold text-gray-800">
-                          <Link to={jobPath(job)} className="hover:text-blue-600 transition-colors">{job.title}</Link>
+                        <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+                          <Link to={jobPath(job)} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{job.title}</Link>
                         </h3>
                         
-                        <div className="flex items-center text-gray-600 mt-2 md:mt-0">
+                        <div className="flex items-center text-gray-600 dark:text-gray-300 mt-2 md:mt-0">
                           <Calendar className="h-5 w-5 mr-2" />
                           <span>
                             Deadline: {job.recruitment_expire_date 
@@ -88,7 +88,7 @@ const CareersPage = () => {
                         </div>
                       </div>
                       
-                      {summary && <p className="text-gray-600 mb-6 line-clamp-3">{summary}</p>}
+                      {summary && <p className="text-gray-600 dark:text-gray-300 mb-6 line-clamp-3">{summary}</p>}
                       
                       <div className="flex flex-wrap gap-4 mb-8">
                         <JobTags job={job} />
@@ -112,9 +112,9 @@ const CareersPage = () => {
                 })}
               </div>
             ) : (
-              <div className="text-center py-12 bg-gray-50 rounded-lg">
+              <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <h3 className="text-xl font-semibold mb-2">No Open Positions</h3>
-                <p className="text-gray-600 mb-6">
+                <p className="text-gray-600 dark:text-gray-300 mb-6">
                   We don't have any open positions at the moment, but we're always looking for talent.
                 </p>
                 <Link to="/contact">
@@ -130,7 +130,7 @@ const CareersPage = () => {
       
       {/* Why Join Section */}
       {whyJoin && whyJoin.items.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50">
+        <section className="py-16 md:py-24 bg-gray-50 dark:bg-gray-950">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <SectionIntro section={whyJoin} />
@@ -161,7 +161,7 @@ const CareersPage = () => {
                 )}
                 {cta.cta2_label && (
                   <SmartLink to={cta.cta2_link}>
-                    <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10">
+                    <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 dark:!text-white dark:!border-white dark:hover:!bg-white/10">
                       {cta.cta2_label}
                     </Button>
                   </SmartLink>

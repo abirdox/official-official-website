@@ -79,31 +79,31 @@ const ContactPage = () => {
               {/* Contact Info */}
               <div className="md:w-1/3 mb-12 md:mb-0">
                 {intro?.heading && <h1 className="text-2xl font-bold mb-6">{intro.heading}</h1>}
-                {intro?.subheading && <p className="text-gray-600 mb-8">{intro.subheading}</p>}
+                {intro?.subheading && <p className="text-gray-600 dark:text-gray-300 mb-8">{intro.subheading}</p>}
                 
                 <div className="space-y-6">
                   {settings.address && (
                     <div className="flex items-start">
-                      <div className="bg-blue-100 p-3 rounded-full mr-4">
-                        <MapPin className="h-6 w-6 text-blue-600" />
+                      <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full mr-4">
+                        <MapPin className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div>
                         <h2 className="text-lg font-semibold">Our Location</h2>
-                        <address className="text-gray-600 not-italic">{settings.address}</address>
+                        <address className="text-gray-600 dark:text-gray-300 not-italic">{settings.address}</address>
                       </div>
                     </div>
                   )}
                   
                   {settings.email && (
                     <div className="flex items-start">
-                      <div className="bg-blue-100 p-3 rounded-full mr-4">
-                        <Mail className="h-6 w-6 text-blue-600" />
+                      <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full mr-4">
+                        <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div className="min-w-0">
                         <h2 className="text-lg font-semibold">Email Us</h2>
                         <a 
                           href={`mailto:${settings.email}`}
-                          className="text-blue-600 hover:text-blue-800 break-all"
+                          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 break-all"
                           aria-label={`Send email to ${settings.email}`}
                         >
                           {settings.email}
@@ -114,14 +114,14 @@ const ContactPage = () => {
                   
                   {settings.phone && (
                     <div className="flex items-start">
-                      <div className="bg-blue-100 p-3 rounded-full mr-4">
-                        <Phone className="h-6 w-6 text-blue-600" />
+                      <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full mr-4">
+                        <Phone className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                       </div>
                       <div>
                         <h2 className="text-lg font-semibold">Call Us</h2>
                         <a 
                           href={telHref(settings.phone)}
-                          className="text-blue-600 hover:text-blue-800"
+                          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
                           aria-label={`Call ${settings.phone}`}
                         >
                           {settings.phone}
@@ -133,17 +133,17 @@ const ContactPage = () => {
               </div>
               
               {/* Contact Form */}
-              <div className="md:w-2/3 bg-white rounded-lg shadow-md p-8">
+              <div className="md:w-2/3 bg-white dark:bg-gray-800 rounded-lg shadow-md p-8">
                 {form?.heading && <h2 className="text-2xl font-bold mb-6">{form.heading}</h2>}
-                {form?.subheading && <p className="text-gray-600 mb-6 -mt-3">{form.subheading}</p>}
+                {form?.subheading && <p className="text-gray-600 dark:text-gray-300 mb-6 -mt-3">{form.subheading}</p>}
                 
                 {formSubmitted ? (
-                  <div className="bg-green-50 border border-green-200 text-green-700 p-4 rounded-lg mb-6">
+                  <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-700 dark:text-green-300 p-4 rounded-lg mb-6">
                     <h3 className="text-lg font-semibold mb-2">Thank you for your message!</h3>
                     <p>We've received your inquiry and will get back to you as soon as possible.</p>
                     <button 
                       onClick={() => setFormSubmitted(false)}
-                      className="mt-4 text-green-700 underline hover:text-green-900"
+                      className="mt-4 text-green-700 dark:text-green-300 underline hover:text-green-900 dark:hover:text-green-200"
                     >
                       Send another message
                     </button>
@@ -151,32 +151,32 @@ const ContactPage = () => {
                 ) : (
                   <form onSubmit={handleSubmit(onSubmit)}>
                     {error && (
-                      <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg mb-6" role="alert">
+                      <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 p-4 rounded-lg mb-6" role="alert">
                         {error}
                       </div>
                     )}
                     
                     <div className="mb-6">
-                      <label htmlFor="name" className="block text-gray-700 font-medium mb-2">Your Name</label>
+                      <label htmlFor="name" className="block text-gray-700 dark:text-gray-200 font-medium mb-2">Your Name</label>
                       <input
                         type="text"
                         id="name"
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition ${errors.name ? 'border-red-500' : 'border-gray-300'}`}
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
                         placeholder="John Doe"
                         aria-describedby={errors.name ? 'name-error' : undefined}
                         {...register('name', { required: 'Name is required' })}
                       />
                       {errors.name && (
-                        <p id="name-error" className="mt-1 text-red-500 text-sm" role="alert">{errors.name.message}</p>
+                        <p id="name-error" className="mt-1 text-red-500 dark:text-red-400 text-sm" role="alert">{errors.name.message}</p>
                       )}
                     </div>
                     
                     <div className="mb-6">
-                      <label htmlFor="email" className="block text-gray-700 font-medium mb-2">Your Email</label>
+                      <label htmlFor="email" className="block text-gray-700 dark:text-gray-200 font-medium mb-2">Your Email</label>
                       <input
                         type="email"
                         id="email"
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
                         placeholder="john@example.com"
                         aria-describedby={errors.email ? 'email-error' : undefined}
                         {...register('email', { 
@@ -188,16 +188,16 @@ const ContactPage = () => {
                         })}
                       />
                       {errors.email && (
-                        <p id="email-error" className="mt-1 text-red-500 text-sm" role="alert">{errors.email.message}</p>
+                        <p id="email-error" className="mt-1 text-red-500 dark:text-red-400 text-sm" role="alert">{errors.email.message}</p>
                       )}
                     </div>
                     
                     <div className="mb-6">
-                      <label htmlFor="message" className="block text-gray-700 font-medium mb-2">Your Message</label>
+                      <label htmlFor="message" className="block text-gray-700 dark:text-gray-200 font-medium mb-2">Your Message</label>
                       <textarea
                         id="message"
                         rows={5}
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition ${errors.message ? 'border-red-500' : 'border-gray-300'}`}
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.message ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
                         placeholder="Tell us how we can help you..."
                         aria-describedby={errors.message ? 'message-error' : undefined}
                         {...register('message', { 
@@ -209,7 +209,7 @@ const ContactPage = () => {
                         })}
                       ></textarea>
                       {errors.message && (
-                        <p id="message-error" className="mt-1 text-red-500 text-sm" role="alert">{errors.message.message}</p>
+                        <p id="message-error" className="mt-1 text-red-500 dark:text-red-400 text-sm" role="alert">{errors.message.message}</p>
                       )}
                     </div>
                     

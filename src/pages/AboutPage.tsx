@@ -52,12 +52,12 @@ const AboutPage = () => {
               <div className="text-center mb-16">
                 {info?.title && <h1 className="text-3xl md:text-4xl font-bold mb-6">{info.title}</h1>}
                 {info?.description && (
-                  <p className="text-lg text-gray-600 leading-relaxed mb-10">{info.description}</p>
+                  <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-10">{info.description}</p>
                 )}
                 {intro?.heading && <h2 className="text-2xl md:text-3xl font-bold mb-6">{intro.heading}</h2>}
-                {info?.mission && <p className="text-xl text-gray-700 leading-relaxed">{info.mission}</p>}
-                {intro?.subheading && <p className="text-lg text-gray-600 mt-4">{intro.subheading}</p>}
-                <RichText html={intro?.body} className="prose prose-lg mx-auto mt-6 text-gray-600" />
+                {info?.mission && <p className="text-xl text-gray-700 dark:text-gray-200 leading-relaxed">{info.mission}</p>}
+                {intro?.subheading && <p className="text-lg text-gray-600 dark:text-gray-300 mt-4">{intro.subheading}</p>}
+                <RichText html={intro?.body} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg mx-auto mt-6 text-gray-600 dark:text-gray-300" />
               </div>
               
               {intro && intro.items.length > 0 && (
@@ -74,7 +74,7 @@ const AboutPage = () => {
       
       {/* Story Section */}
       {hasStory && story && (
-        <section className="py-16 md:py-24 bg-gray-50">
+        <section className="py-16 md:py-24 bg-gray-50 dark:bg-gray-950">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="flex flex-col md:flex-row items-center">
@@ -104,11 +104,11 @@ const AboutPage = () => {
                 >
                   {story.heading && <h2 className="text-3xl md:text-4xl font-bold mb-6">{story.heading}</h2>}
                   {info?.founder_name && (
-                    <h3 className="text-2xl font-semibold text-blue-600 mb-4">Founded by {info.founder_name}</h3>
+                    <h3 className="text-2xl font-semibold text-blue-600 dark:text-blue-400 mb-4">Founded by {info.founder_name}</h3>
                   )}
-                  <div className="text-lg text-gray-600 space-y-4">
+                  <div className="text-lg text-gray-600 dark:text-gray-300 space-y-4">
                     {info?.story && <p className="whitespace-pre-line">{info.story}</p>}
-                    <RichText html={story.body} className="prose prose-lg max-w-none text-gray-600" />
+                    <RichText html={story.body} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg max-w-none text-gray-600 dark:text-gray-300" />
                   </div>
                 </motion.div>
               </div>
@@ -128,7 +128,7 @@ const AboutPage = () => {
                 {values.map((value, index) => (
                   <motion.div 
                     key={value.id} 
-                    className="bg-white p-8 rounded-lg shadow-md"
+                    className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -138,7 +138,7 @@ const AboutPage = () => {
                       <DynamicIcon name={value.icon} fallback="CheckCircle" className="h-6 w-6 text-green-500 mt-1 mr-4 flex-shrink-0" />
                       <div>
                         <h3 className="text-xl font-bold mb-3">{value.title}</h3>
-                        {value.description && <p className="text-gray-600">{value.description}</p>}
+                        {value.description && <p className="text-gray-600 dark:text-gray-300">{value.description}</p>}
                       </div>
                     </div>
                   </motion.div>

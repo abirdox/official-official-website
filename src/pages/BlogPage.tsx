@@ -96,12 +96,12 @@ const BlogPage = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search posts..."
-                    className="w-full md:w-80 px-4 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    className="w-full md:w-80 px-4 py-2 pr-10 border dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400"
                     aria-label="Search blog posts"
                   />
                   <button
                     type="submit"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-blue-500"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-blue-500 dark:hover:text-blue-300"
                     aria-label="Search"
                   >
                     <Search className="h-5 w-5" />
@@ -110,7 +110,7 @@ const BlogPage = () => {
               </form>
 
               <div className="flex items-center gap-2">
-                <label className="text-sm text-gray-600" htmlFor="per-page">Posts per page:</label>
+                <label className="text-sm text-gray-600 dark:text-gray-300" htmlFor="per-page">Posts per page:</label>
                 <select
                   id="per-page"
                   value={itemsPerPage}
@@ -118,7 +118,7 @@ const BlogPage = () => {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="px-2 py-1 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                  className="px-2 py-1 border dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400"
                 >
                   <option value={6}>6</option>
                   <option value={12}>12</option>
@@ -130,7 +130,7 @@ const BlogPage = () => {
             {isLoading ? (
               <LoadingSpinner />
             ) : error ? (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 p-4 rounded-lg">
                 {error}
               </div>
             ) : posts.length > 0 ? (
@@ -143,7 +143,7 @@ const BlogPage = () => {
                     return (
                       <article 
                         key={post.id} 
-                        className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
+                        className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
                       >
                         {post.cover_image_url && (
                           <Link to={blogPath(post)} tabIndex={-1} aria-hidden="true">
@@ -154,13 +154,13 @@ const BlogPage = () => {
                           <h2 className="text-2xl font-bold mb-4">
                             <Link 
                               to={blogPath(post)} 
-                              className="text-gray-800 hover:text-blue-600 transition-colors"
+                              className="text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
                             >
                               {post.title}
                             </Link>
                           </h2>
                           
-                          <div className="flex flex-wrap items-center text-gray-600 mb-4 gap-x-4 gap-y-2">
+                          <div className="flex flex-wrap items-center text-gray-600 dark:text-gray-300 mb-4 gap-x-4 gap-y-2">
                             <div className="flex items-center">
                               <Calendar className="h-4 w-4 mr-2" />
                               <time dateTime={date}>
@@ -176,18 +176,18 @@ const BlogPage = () => {
                           {post.tags && post.tags.length > 0 && (
                             <div className="flex flex-wrap gap-2 mb-4">
                               {post.tags.map((tag) => (
-                                <span key={tag} className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs">
+                                <span key={tag} className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs">
                                   {tag}
                                 </span>
                               ))}
                             </div>
                           )}
                           
-                          <p className="text-gray-600 mb-4 line-clamp-3">{excerpt || 'No content available'}</p>
+                          <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">{excerpt || 'No content available'}</p>
                           
                           <Link 
                             to={blogPath(post)}
-                            className="inline-flex items-center text-blue-600 hover:text-blue-800 mt-auto"
+                            className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 mt-auto"
                             aria-label={`Read more about ${post.title}`}
                           >
                             Read More <ArrowRight className="ml-2 h-4 w-4" />
@@ -211,7 +211,7 @@ const BlogPage = () => {
                       Previous
                     </Button>
                     
-                    <span className="text-gray-600" aria-live="polite">
+                    <span className="text-gray-600 dark:text-gray-300" aria-live="polite">
                       Page {currentPage} of {totalPages}
                     </span>
                     
@@ -230,7 +230,7 @@ const BlogPage = () => {
             ) : (
               <div className="text-center py-12">
                 <h3 className="text-xl font-semibold mb-2">No Blog Posts Found</h3>
-                <p className="text-gray-600">
+                <p className="text-gray-600 dark:text-gray-300">
                   {searchTerm ? 'Try different search terms.' : 'Check back soon for updates and insights from our team.'}
                 </p>
               </div>

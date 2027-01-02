@@ -8,8 +8,8 @@ interface LoadingSpinnerProps {
 const LoadingSpinner = ({ size = 24, fullScreen = false }: LoadingSpinnerProps) => {
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-white/80 z-50">
-        <Loader2 className="h-12 w-12 text-blue-600 animate-spin" />
+      <div className="fixed inset-0 flex items-center justify-center bg-white/80 dark:bg-gray-900/80 z-50">
+        <Loader2 className="h-12 w-12 text-blue-600 dark:text-blue-400 animate-spin" />
       </div>
     );
   }
@@ -17,7 +17,7 @@ const LoadingSpinner = ({ size = 24, fullScreen = false }: LoadingSpinnerProps) 
   return (
     <div className="flex justify-center items-center p-4">
       <Loader2 
-        className="text-blue-600 animate-spin" 
+        className="text-blue-600 dark:text-blue-400 animate-spin" 
         size={size}
       />
     </div>

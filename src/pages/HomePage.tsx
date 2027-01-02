@@ -151,7 +151,7 @@ const HomePage = () => {
                   )}
                   {hero.cta2_label && (
                     <SmartLink to={hero.cta2_link}>
-                      <Button variant="outline" size="lg" className="text-white border-white hover:bg-white/10">
+                      <Button variant="outline" size="lg" className="text-white border-white hover:bg-white/10 dark:!text-white dark:!border-white dark:hover:!bg-white/10">
                         {hero.cta2_label}
                       </Button>
                     </SmartLink>
@@ -178,12 +178,12 @@ const HomePage = () => {
 
       {/* Services Section */}
       {servicesIntro && services.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50">
+        <section className="py-16 md:py-24 bg-gray-50 dark:bg-gray-950">
           <div className="container mx-auto px-4">
             <div className="text-center mb-16">
               {servicesIntro.heading && <h2 className="text-3xl md:text-4xl font-bold mb-4">{servicesIntro.heading}</h2>}
               {servicesIntro.subheading && (
-                <p className="text-lg text-gray-600 max-w-xl mx-auto">{servicesIntro.subheading}</p>
+                <p className="text-lg text-gray-600 dark:text-gray-300 max-w-xl mx-auto">{servicesIntro.subheading}</p>
               )}
             </div>
 
@@ -191,17 +191,17 @@ const HomePage = () => {
               {services.map((service, index) => (
                 <motion.div 
                   key={service.id} 
-                  className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow"
+                  className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow"
                   whileHover={{ y: -5 }}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   viewport={{ once: true }}
                 >
-                  <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-12 w-12 text-blue-600 mb-4" />
+                  <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-12 w-12 text-blue-600 dark:text-blue-400 mb-4" />
                   <h3 className="text-xl font-bold mb-3">{service.name}</h3>
-                  {service.description && <p className="text-gray-600 mb-4">{service.description}</p>}
-                  <Link to={`/services#${serviceAnchor(service)}`} className="inline-flex items-center text-blue-600 hover:text-blue-800">
+                  {service.description && <p className="text-gray-600 dark:text-gray-300 mb-4">{service.description}</p>}
+                  <Link to={`/services#${serviceAnchor(service)}`} className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
                     Learn more <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </motion.div>
@@ -250,7 +250,7 @@ const HomePage = () => {
                 viewport={{ once: true }}
               >
                 {about.heading && <h2 className="text-3xl md:text-4xl font-bold mb-6">{about.heading}</h2>}
-                <RichText html={about.body} className="prose prose-lg text-gray-600 mb-6 max-w-none" />
+                <RichText html={about.body} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg text-gray-600 dark:text-gray-300 mb-6 max-w-none" />
                 {about.items.length > 0 && (
                   <div className="mb-8">
                     {about.subheading && <h3 className="text-xl font-semibold mb-4">{about.subheading}</h3>}
@@ -258,7 +258,7 @@ const HomePage = () => {
                       {about.items.map((item, i) => (
                         <li key={item.id ?? i} className="flex items-start">
                           <DynamicIcon name={item.icon} fallback="CheckCircle" className="h-6 w-6 text-green-500 mt-0.5 mr-3 flex-shrink-0" />
-                          <span className="text-gray-700">
+                          <span className="text-gray-700 dark:text-gray-200">
                             <strong>{item.title}</strong>
                             {item.description && ` - ${item.description}`}
                           </span>
@@ -345,17 +345,17 @@ const HomePage = () => {
 
       {/* FAQ Section */}
       {faqIntro && faqs.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50">
+        <section className="py-16 md:py-24 bg-gray-50 dark:bg-gray-950">
           <div className="container mx-auto px-4">
             <div className="max-w-3xl mx-auto">
               <div className="text-center mb-12">
                 {faqIntro.heading && <h2 className="text-3xl md:text-4xl font-bold mb-4">{faqIntro.heading}</h2>}
-                {faqIntro.subheading && <p className="text-lg text-gray-600">{faqIntro.subheading}</p>}
+                {faqIntro.subheading && <p className="text-lg text-gray-600 dark:text-gray-300">{faqIntro.subheading}</p>}
               </div>
               <FaqAccordion faqs={faqs} />
               {faqIntro.cta_label && (
                 <div className="text-center mt-10">
-                  <SmartLink to={faqIntro.cta_link} className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium">
+                  <SmartLink to={faqIntro.cta_link} className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
                     {faqIntro.cta_label} <ArrowRight className="ml-2 h-4 w-4" />
                   </SmartLink>
                 </div>
@@ -378,7 +378,7 @@ const HomePage = () => {
                     <Button 
                       variant="outline"
                       size="lg" 
-                      className="bg-white !text-blue-600 hover:!bg-blue-600 hover:!text-white"
+                      className="bg-white !text-blue-600 hover:!bg-blue-600 hover:!text-white dark:!border-gray-300"
                     >
                       {cta.cta_label}
                     </Button>
@@ -389,7 +389,7 @@ const HomePage = () => {
                     <Button 
                       size="lg" 
                       variant="outline"
-                      className="border-white text-white hover:bg-white/10"
+                      className="border-white text-white hover:bg-white/10 dark:!text-white dark:!border-white dark:hover:!bg-white/10"
                     >
                       {cta.cta2_label}
                     </Button>

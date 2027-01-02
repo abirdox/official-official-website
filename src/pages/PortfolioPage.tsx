@@ -15,13 +15,13 @@ import type { Project } from '../lib/types';
 const getProjectIcon = (technologies: string[] | null) => {
   const tech = (technologies ?? []).join(' ').toLowerCase();
   if (tech.includes('cloud') || tech.includes('aws') || tech.includes('azure')) {
-    return <Cloud className="h-8 w-8 text-blue-600" />;
+    return <Cloud className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
   } else if (tech.includes('ai') || tech.includes('ml') || tech.includes('tensorflow')) {
-    return <BrainCircuit className="h-8 w-8 text-blue-600" />;
+    return <BrainCircuit className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
   } else if (tech.includes('video') || tech.includes('media') || tech.includes('animation')) {
-    return <Film className="h-8 w-8 text-blue-600" />;
+    return <Film className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
   }
-  return <Code className="h-8 w-8 text-blue-600" />;
+  return <Code className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
 };
 
 const PortfolioPage = () => {
@@ -59,7 +59,7 @@ const PortfolioPage = () => {
             {isLoading ? (
               <LoadingSpinner />
             ) : error ? (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 p-4 rounded-lg">
                 {error}
               </div>
             ) : projects.length > 0 ? (
@@ -69,7 +69,7 @@ const PortfolioPage = () => {
                   return (
                     <motion.div
                       key={project.id}
-                      className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden"
+                      className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden"
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -88,14 +88,14 @@ const PortfolioPage = () => {
                           {project.image_url ? (
                             <h3 className="text-xl font-bold">{project.title}</h3>
                           ) : (
-                            <div className="bg-blue-100 p-3 rounded-lg">{getProjectIcon(project.technology_used)}</div>
+                            <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-lg">{getProjectIcon(project.technology_used)}</div>
                           )}
                           {link && (
                             <a 
                               href={link} 
                               target="_blank" 
                               rel="noopener noreferrer"
-                              className="text-blue-600 hover:text-blue-800 flex-shrink-0"
+                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 flex-shrink-0"
                               aria-label={`Open ${project.title}`}
                             >
                               <ExternalLink className="h-6 w-6" />
@@ -104,14 +104,14 @@ const PortfolioPage = () => {
                         </div>
 
                         {!project.image_url && <h3 className="text-xl font-bold mb-4">{project.title}</h3>}
-                        {project.description && <p className="text-gray-600 mb-6">{project.description}</p>}
+                        {project.description && <p className="text-gray-600 dark:text-gray-300 mb-6">{project.description}</p>}
 
                         {project.technology_used && project.technology_used.length > 0 && (
                           <div className="flex flex-wrap gap-2">
                             {project.technology_used.map((tech, i) => (
                               <span 
                                 key={i}
-                                className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm"
+                                className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full text-sm"
                               >
                                 {tech}
                               </span>
@@ -126,7 +126,7 @@ const PortfolioPage = () => {
             ) : (
               <div className="text-center py-12">
                 <h3 className="text-xl font-semibold mb-2">Portfolio Coming Soon</h3>
-                <p className="text-gray-600">
+                <p className="text-gray-600 dark:text-gray-300">
                   We're currently updating our portfolio. Check back soon to see our latest work!
                 </p>
               </div>

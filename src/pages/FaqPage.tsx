@@ -47,9 +47,9 @@ const FaqPage = () => {
             ) : faqs.length > 0 ? (
               <FaqAccordion faqs={faqs} />
             ) : (
-              <div className="text-center py-12 bg-gray-50 rounded-lg">
+              <div className="text-center py-12 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <h3 className="text-xl font-semibold mb-2">No questions yet</h3>
-                <p className="text-gray-600 mb-6">Have a question? We're happy to answer it directly.</p>
+                <p className="text-gray-600 dark:text-gray-300 mb-6">Have a question? We're happy to answer it directly.</p>
                 <Link to="/contact">
                   <Button>Contact Us</Button>
                 </Link>

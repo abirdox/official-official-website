@@ -55,7 +55,7 @@ export const FaqAccordion = ({ faqs, dark = false }: { faqs: Faq[]; dark?: boole
       {faqs.map((faq) => {
         const isOpen = open === faq.id;
         return (
-          <div key={faq.id} className={`rounded-lg shadow-md overflow-hidden ${dark ? 'bg-white/10' : 'bg-white'}`}>
+          <div key={faq.id} className={`rounded-lg shadow-md overflow-hidden ${dark ? 'bg-white/10' : 'bg-white dark:bg-gray-800'}`}>
             <button
               type="button"
               className="w-full flex items-center justify-between text-left px-6 py-4 font-semibold text-lg"
@@ -66,7 +66,7 @@ export const FaqAccordion = ({ faqs, dark = false }: { faqs: Faq[]; dark?: boole
               <ChevronDown className={`h-5 w-5 flex-shrink-0 ml-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
             {isOpen && (
-              <RichText html={faq.answer} className={`px-6 pb-5 prose max-w-none ${dark ? 'prose-invert' : 'text-gray-600'}`} />
+              <RichText html={faq.answer} className={`px-6 pb-5 prose dark:prose-invert dark:prose-a:text-blue-400 max-w-none ${dark ? 'prose-invert' : 'text-gray-600 dark:text-gray-300'}`} />
             )}
           </div>
         );
@@ -125,8 +125,8 @@ export const SectionIntro = ({
   return (
     <div className={className}>
       {section.heading && <Tag className="text-3xl md:text-4xl font-bold mb-6">{section.heading}</Tag>}
-      {section.subheading && <p className="text-lg md:text-xl text-gray-600">{section.subheading}</p>}
-      <RichText html={section.body} className="prose prose-lg mx-auto mt-4 text-gray-600" />
+      {section.subheading && <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300">{section.subheading}</p>}
+      <RichText html={section.body} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg mx-auto mt-4 text-gray-600 dark:text-gray-300" />
     </div>
   );
 };
@@ -153,18 +153,18 @@ export const IconCard = ({
         />
       ) : (
         <div
-          className={`${centered ? 'w-16 h-16 mx-auto' : 'h-14 w-14'} bg-blue-100 rounded-full flex items-center justify-center mb-6`}
+          className={`${centered ? 'w-16 h-16 mx-auto' : 'h-14 w-14'} bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-6`}
         >
-          <DynamicIcon name={item.icon} className="h-8 w-8 text-blue-600" />
+          <DynamicIcon name={item.icon} className="h-8 w-8 text-blue-600 dark:text-blue-400" />
         </div>
       )}
       <h3 className="text-xl font-bold mb-4">{item.title}</h3>
-      {item.description && <p className="text-gray-600">{item.description}</p>}
+      {item.description && <p className="text-gray-600 dark:text-gray-300">{item.description}</p>}
     </>
   );
   return (
     <motion.div
-      className={`bg-white p-8 rounded-lg shadow-md ${centered ? 'text-center' : ''}`}
+      className={`bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md ${centered ? 'text-center' : ''}`}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}

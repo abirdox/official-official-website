@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Dark theme base: page background + inherited text colour (light theme unchanged). */
+html.dark body {
+  @apply bg-gray-900 text-gray-100;
+}
+
+/* Scrollbars hidden site-wide; everything still scrolls. */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+}
+
 /* Scrollable without a visible scrollbar (member dialog). */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

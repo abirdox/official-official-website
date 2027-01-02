@@ -10,6 +10,20 @@
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply the saved or OS theme before first paint (no flash). Mirrors src/lib/theme.tsx. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') {
+        t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      var r = document.documentElement;
+      if (t === 'dark') r.classList.add('dark'); else r.classList.remove('dark');
+      r.style.colorScheme = t;
+    })();
+  </script>
   <title>CryptDox | Leading Software Development & AI Solutions Company</title>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5063460727482979"
     crossorigin="anonymous"></script>

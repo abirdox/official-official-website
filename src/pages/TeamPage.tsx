@@ -26,7 +26,7 @@ const Avatar = ({ member, size }: { member: Member; size: string }) =>
   member.profile_image_url ? (
     <img src={member.profile_image_url} alt={member.name} className={`${size} rounded-full object-cover`} loading="lazy" />
   ) : (
-    <div className={`${size} rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-3xl font-bold`}>
+    <div className={`${size} rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-3xl font-bold`}>
       {initials(member.name)}
     </div>
   );
@@ -46,7 +46,7 @@ const MemberLinks = ({ member }: { member: Member }) => {
           key={label}
           href={href}
           aria-label={`${member.name} on ${label}`}
-          className="text-gray-600 hover:text-blue-600 transition-colors"
+          className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           onClick={(e) => e.stopPropagation()}
           {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         >
@@ -83,7 +83,7 @@ const MemberModal = ({ member, teams, onClose }: { member: MemberView; teams: Te
         role="dialog"
         aria-modal="true"
         aria-label={member.name}
-        className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-8 relative"
+        className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-8 relative"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         onClick={(e) => e.stopPropagation()}
@@ -91,10 +91,10 @@ const MemberModal = ({ member, teams, onClose }: { member: MemberView; teams: Te
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-full hover:bg-gray-100"
+          className="absolute top-4 right-4 p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
           aria-label="Close"
         >
-          <X className="h-6 w-6 text-gray-500" />
+          <X className="h-6 w-6 text-gray-500 dark:text-gray-400" />
         </button>
 
         <div className="text-center mb-6">
@@ -102,23 +102,23 @@ const MemberModal = ({ member, teams, onClose }: { member: MemberView; teams: Te
             <Avatar member={member} size="w-32 h-32" />
           </div>
           <h2 className="text-2xl font-bold">{member.name}</h2>
-          {member.designation && <p className="text-blue-600 font-medium">{member.designation}</p>}
+          {member.designation && <p className="text-blue-600 dark:text-blue-400 font-medium">{member.designation}</p>}
           {memberTeams.length > 0 && (
-            <p className="text-sm text-gray-500 mt-1">{memberTeams.map((t) => t.name).join(' · ')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{memberTeams.map((t) => t.name).join(' · ')}</p>
           )}
           <div className="mt-4">
             <MemberLinks member={member} />
           </div>
         </div>
 
-        {member.objective && <p className="text-gray-700 mb-6 whitespace-pre-line">{member.objective}</p>}
+        {member.objective && <p className="text-gray-700 dark:text-gray-200 mb-6 whitespace-pre-line">{member.objective}</p>}
 
         {member.skills.length > 0 && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold mb-3">Skills</h3>
             <div className="flex flex-wrap gap-2">
               {member.skills.map((s) => (
-                <span key={s.name} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+                <span key={s.name} className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full text-sm">
                   {s.name}
                   {s.level && <span className="text-gray-400"> · {s.level}</span>}
                 </span>
@@ -130,13 +130,13 @@ const MemberModal = ({ member, teams, onClose }: { member: MemberView; teams: Te
         {member.experience.length > 0 && (
           <div className="mb-6">
             <h3 className="text-lg font-semibold mb-3 flex items-center">
-              <Briefcase className="h-5 w-5 mr-2 text-blue-600" /> Experience
+              <Briefcase className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" /> Experience
             </h3>
             <ul className="space-y-3">
               {member.experience.map((e) => (
                 <li key={e.id}>
                   <p className="font-medium">{e.position}</p>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-gray-600 dark:text-gray-300 text-sm">
                     {e.company}
                     {period(e.start_date, e.end_date, 'Present') && ` · ${period(e.start_date, e.end_date, 'Present')}`}
                   </p>
@@ -149,13 +149,13 @@ const MemberModal = ({ member, teams, onClose }: { member: MemberView; teams: Te
         {member.education.length > 0 && (
           <div>
             <h3 className="text-lg font-semibold mb-3 flex items-center">
-              <GraduationCap className="h-5 w-5 mr-2 text-blue-600" /> Education
+              <GraduationCap className="h-5 w-5 mr-2 text-blue-600 dark:text-blue-400" /> Education
             </h3>
             <ul className="space-y-3">
               {member.education.map((e) => (
                 <li key={e.id}>
                   <p className="font-medium">{e.degree}</p>
-                  <p className="text-gray-600 text-sm">
+                  <p className="text-gray-600 dark:text-gray-300 text-sm">
                     {e.institution}
                     {period(e.start_date, e.end_date, 'Present') && ` · ${period(e.start_date, e.end_date, 'Present')}`}
                   </p>
@@ -240,7 +240,7 @@ const TeamPage = () => {
             {isLoading ? (
               <LoadingSpinner />
             ) : error ? (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 p-4 rounded-lg">
                 {error}
               </div>
             ) : members.length > 0 ? (
@@ -255,7 +255,7 @@ const TeamPage = () => {
                         aria-selected={activeTeam === t.id}
                         onClick={() => setActiveTeam(t.id)}
                         className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                          activeTeam === t.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          activeTeam === t.id ? 'bg-blue-600 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'
                         }`}
                       >
                         {t.name}
@@ -264,14 +264,14 @@ const TeamPage = () => {
                   </div>
                 )}
                 {activeTeamInfo?.description && (
-                  <p className="text-center text-gray-600 mb-8">{activeTeamInfo.description}</p>
+                  <p className="text-center text-gray-600 dark:text-gray-300 mb-8">{activeTeamInfo.description}</p>
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
                   {shown.map((member, index) => (
                     <motion.div
                       key={member.id}
-                      className="bg-white p-6 rounded-lg shadow-md text-center cursor-pointer hover:shadow-lg transition-shadow"
+                      className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md text-center cursor-pointer hover:shadow-lg transition-shadow"
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -286,12 +286,12 @@ const TeamPage = () => {
                         <Avatar member={member} size="w-32 h-32" />
                       </div>
                       <h3 className="text-xl font-bold mb-1">{member.name}</h3>
-                      {member.designation && <p className="text-blue-600 font-medium mb-3">{member.designation}</p>}
-                      {member.objective && <p className="text-gray-600 mb-4 line-clamp-3">{member.objective}</p>}
+                      {member.designation && <p className="text-blue-600 dark:text-blue-400 font-medium mb-3">{member.designation}</p>}
+                      {member.objective && <p className="text-gray-600 dark:text-gray-300 mb-4 line-clamp-3">{member.objective}</p>}
                       {member.skills.length > 0 && (
                         <div className="flex flex-wrap justify-center gap-2 mb-4">
                           {member.skills.slice(0, 5).map((s) => (
-                            <span key={s.name} className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded-full text-xs">
+                            <span key={s.name} className="px-2 py-0.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full text-xs">
                               {s.name}
                             </span>
                           ))}
@@ -305,7 +305,7 @@ const TeamPage = () => {
             ) : (
               <div className="text-center py-12">
                 <h3 className="text-xl font-semibold mb-2">Team Information Coming Soon</h3>
-                <p className="text-gray-600">
+                <p className="text-gray-600 dark:text-gray-300">
                   We're currently updating our team information. Check back soon!
                 </p>
               </div>
@@ -316,7 +316,7 @@ const TeamPage = () => {
 
       {/* Values Section */}
       {values && values.items.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50">
+        <section className="py-16 md:py-24 bg-gray-50 dark:bg-gray-950">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <SectionIntro section={values} />

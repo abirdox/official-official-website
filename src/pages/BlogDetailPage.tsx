@@ -66,8 +66,8 @@ const BlogDetailPage = () => {
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-20">
         <SEOHead title="Blog post not found" noIndex />
         <div className="text-center max-w-md">
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">Blog post not found</h1>
-          <p className="text-gray-600 mb-8">
+          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Blog post not found</h1>
+          <p className="text-gray-600 dark:text-gray-300 mb-8">
             The blog post you're looking for might have been removed or is temporarily unavailable.
           </p>
           <Link to="/blog">
@@ -112,17 +112,17 @@ const BlogDetailPage = () => {
             <div className="mb-8">
               <Link
                 to="/blog"
-                className="inline-flex items-center px-4 py-2 rounded-md text-gray-700 hover:bg-gray-100 transition-colors"
+                className="inline-flex items-center px-4 py-2 rounded-md text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Blog
               </Link>
             </div>
 
-            <article className="bg-white p-8 md:p-10 rounded-lg shadow-md">
+            <article className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-lg shadow-md">
               <header className="mb-8">
-                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{post.title}</h1>
-                <div className="flex flex-wrap items-center text-gray-600 gap-x-6 gap-y-2">
+                <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">{post.title}</h1>
+                <div className="flex flex-wrap items-center text-gray-600 dark:text-gray-300 gap-x-6 gap-y-2">
                   <div className="flex items-center">
                     <Calendar className="h-4 w-4 mr-2" />
                     <time dateTime={date}>{dayjs(date).format('MMMM D, YYYY')}</time>
@@ -135,14 +135,14 @@ const BlogDetailPage = () => {
                     )}
                     <span>
                       {authorName}
-                      {author?.designation && <span className="text-gray-400"> · {author.designation}</span>}
+                      {author?.designation && <span className="text-gray-500 dark:text-gray-400"> · {author.designation}</span>}
                     </span>
                   </div>
                 </div>
                 {post.tags && post.tags.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-4">
                     {post.tags.map((tag) => (
-                      <span key={tag} className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">
+                      <span key={tag} className="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm">
                         {tag}
                       </span>
                     ))}
@@ -151,9 +151,9 @@ const BlogDetailPage = () => {
               </header>
 
               {post.content ? (
-                <RichText html={post.content} className="prose prose-lg max-w-none" />
+                <RichText html={post.content} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg max-w-none" />
               ) : (
-                <p className="text-gray-600">No content available</p>
+                <p className="text-gray-600 dark:text-gray-300">No content available</p>
               )}
             </article>
           </div>

@@ -23,7 +23,7 @@ const Footer = () => {
   const socials = SOCIALS.map((s) => ({ ...s, href: safeUrl(settings.socials[s.key]) })).filter((s) => s.href);
 
   return (
-    <footer className="bg-gray-900 text-white pt-16 pb-8">
+    <footer className="bg-gray-900 dark:bg-gray-950 dark:border-t dark:border-gray-800 text-white pt-16 pb-8">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
@@ -88,13 +88,13 @@ const Footer = () => {
               <ul className="space-y-4">
                 {settings.address && (
                   <li className="flex items-start">
-                    <MapPin className="h-5 w-5 text-blue-500 mt-1 mr-3 flex-shrink-0" />
+                    <MapPin className="h-5 w-5 text-blue-500 dark:text-blue-400 mt-1 mr-3 flex-shrink-0" />
                     <span className="text-gray-400">{settings.address}</span>
                   </li>
                 )}
                 {settings.phone && (
                   <li className="flex items-center">
-                    <Phone className="h-5 w-5 text-blue-500 mr-3 flex-shrink-0" />
+                    <Phone className="h-5 w-5 text-blue-500 dark:text-blue-400 mr-3 flex-shrink-0" />
                     <a href={telHref(settings.phone)} className="text-gray-400 hover:text-white transition-colors">
                       {settings.phone}
                     </a>
@@ -102,7 +102,7 @@ const Footer = () => {
                 )}
                 {settings.email && (
                   <li className="flex items-center">
-                    <Mail className="h-5 w-5 text-blue-500 mr-3 flex-shrink-0" />
+                    <Mail className="h-5 w-5 text-blue-500 dark:text-blue-400 mr-3 flex-shrink-0" />
                     <a
                       href={`mailto:${settings.email}`}
                       className="text-gray-400 hover:text-white transition-colors break-all"

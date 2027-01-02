@@ -46,26 +46,26 @@ const ServicesPage = () => {
               {services.map((service, index) => (
                 <motion.div
                   key={service.id}
-                  className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow"
+                  className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   viewport={{ once: true }}
                 >
-                  <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-16 w-16 text-blue-600 mb-4" />
+                  <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-16 w-16 text-blue-600 dark:text-blue-400 mb-4" />
                   <h2 className="text-2xl font-bold mb-4">
-                    <Link to={`#${serviceAnchor(service)}`} className="hover:text-blue-600 transition-colors">
+                    <Link to={`#${serviceAnchor(service)}`} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                       {service.name}
                     </Link>
                   </h2>
-                  {service.description && <p className="text-gray-600 mb-4">{service.description}</p>}
+                  {service.description && <p className="text-gray-600 dark:text-gray-300 mb-4">{service.description}</p>}
                 </motion.div>
               ))}
             </div>
           ) : (
             <div className="text-center py-12">
               <h3 className="text-xl font-semibold mb-2">Services Coming Soon</h3>
-              <p className="text-gray-600">We're updating our service catalog. Check back soon!</p>
+              <p className="text-gray-600 dark:text-gray-300">We're updating our service catalog. Check back soon!</p>
             </div>
           )}
         </div>
@@ -78,7 +78,7 @@ const ServicesPage = () => {
           <section
             key={service.id}
             id={serviceAnchor(service)}
-            className={`py-16 md:py-24 scroll-mt-28 ${index % 2 === 1 ? 'bg-gray-50' : ''}`}
+            className={`py-16 md:py-24 scroll-mt-28 ${index % 2 === 1 ? 'bg-gray-50 dark:bg-gray-950' : ''}`}
           >
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
@@ -98,8 +98,8 @@ const ServicesPage = () => {
                         loading="lazy"
                       />
                     ) : (
-                      <div className="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 aspect-[4/3] flex items-center justify-center">
-                        <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-24 w-24 text-blue-600" />
+                      <div className="rounded-xl bg-gradient-to-br from-blue-50 dark:from-gray-800 to-indigo-100 dark:to-gray-900 aspect-[4/3] flex items-center justify-center">
+                        <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-24 w-24 text-blue-600 dark:text-blue-400" />
                       </div>
                     )}
                   </motion.div>
@@ -111,8 +111,8 @@ const ServicesPage = () => {
                     viewport={{ once: true }}
                   >
                     <h2 className="text-3xl font-bold mb-6">{service.name}</h2>
-                    {service.description && <p className="text-lg text-gray-600 mb-6">{service.description}</p>}
-                    <RichText html={service.long_description} className="prose max-w-none text-gray-600 mb-6" />
+                    {service.description && <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">{service.description}</p>}
+                    <RichText html={service.long_description} className="prose dark:prose-invert dark:prose-a:text-blue-400 max-w-none text-gray-600 dark:text-gray-300 mb-6" />
 
                     {features.length > 0 && (
                       <>
@@ -121,7 +121,7 @@ const ServicesPage = () => {
                           {features.map((feature, i) => (
                             <li key={i} className="flex items-start">
                               <Check className="h-5 w-5 text-green-500 mt-1 mr-3 flex-shrink-0" />
-                              <span className="text-gray-700">{feature}</span>
+                              <span className="text-gray-700 dark:text-gray-200">{feature}</span>
                             </li>
                           ))}
                         </ul>

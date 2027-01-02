@@ -59,10 +59,10 @@ const JobDetailPage = () => {
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-20">
         <SEOHead title={error || 'Job not found'} noIndex />
         <div className="text-center max-w-md">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">
+          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">
             {error || 'Job not found'}
           </h2>
-          <p className="text-gray-600 mb-8">
+          <p className="text-gray-600 dark:text-gray-300 mb-8">
             The job posting you're looking for is either expired or no longer available.
           </p>
           <Link to="/careers">
@@ -91,14 +91,14 @@ const JobDetailPage = () => {
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
-            <div className="bg-white p-8 md:p-10 rounded-lg shadow-md">
+            <div className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-lg shadow-md">
               <div className="flex flex-col sm:flex-row justify-between gap-4 mb-8">
-                <Link to="/careers" className="inline-flex items-center text-blue-600 hover:text-blue-800">
+                <Link to="/careers" className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
                   <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to Careers
                 </Link>
                 
-                <div className="flex items-center text-gray-600">
+                <div className="flex items-center text-gray-600 dark:text-gray-300">
                   <Calendar className="h-5 w-5 mr-2" />
                   <span>
                     Application Deadline: {job.recruitment_expire_date 
@@ -108,11 +108,11 @@ const JobDetailPage = () => {
                 </div>
               </div>
               
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-6">{job.title}</h1>
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-6">{job.title}</h1>
               
               <div className="flex flex-wrap gap-4 mb-8">
                 <JobTags job={job} large />
-                <div className="flex items-center px-4 py-2 bg-purple-100 text-purple-800 rounded-full">
+                <div className="flex items-center px-4 py-2 bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 rounded-full">
                   <Clock className="h-5 w-5 mr-2" />
                   <span>Posted {dayjs(job.created_at).format('MMM D, YYYY')}</span>
                 </div>
@@ -124,7 +124,7 @@ const JobDetailPage = () => {
                   <RichText
                     // Plain-text descriptions keep their line breaks.
                     html={/<[a-z][\s\S]*>/i.test(job.description) ? job.description : job.description.replace(/\n/g, '<br />')}
-                    className="prose max-w-none text-gray-700"
+                    className="prose dark:prose-invert dark:prose-a:text-blue-400 max-w-none text-gray-700 dark:text-gray-200"
                   />
                 </div>
               )}

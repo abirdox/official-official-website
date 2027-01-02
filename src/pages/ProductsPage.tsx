@@ -53,12 +53,12 @@ const ProductsPage = () => {
                   transition={{ duration: 0.6 }}
                   viewport={{ once: true }}
                 >
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 text-blue-600 text-sm font-medium mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-medium mb-4">
                     <Package className="h-4 w-4 mr-2" />
                     Product Catalog
                   </span>
                   {intro.heading && <h2 className="text-3xl md:text-4xl font-bold mb-6">{intro.heading}</h2>}
-                  {intro.subheading && <p className="text-lg text-gray-600 max-w-2xl mx-auto">{intro.subheading}</p>}
+                  {intro.subheading && <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">{intro.subheading}</p>}
                 </motion.div>
               </div>
             )}
@@ -66,7 +66,7 @@ const ProductsPage = () => {
             {isLoading ? (
               <LoadingSpinner />
             ) : error ? (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 p-4 rounded-lg">
                 {error}
               </div>
             ) : products.length > 0 ? (
@@ -76,7 +76,7 @@ const ProductsPage = () => {
                   return (
                     <motion.div
                       key={product.id}
-                      className="group relative bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col"
+                      className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col"
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -85,7 +85,7 @@ const ProductsPage = () => {
                       {/* Availability (batools 099): nothing for live products */}
                       {product.status === 'beta' || product.status === 'coming_soon' ? (
                         <span className={`absolute top-3 left-3 z-10 text-xs font-semibold px-3 py-1 rounded-full shadow ${
-                          product.status === 'beta' ? 'bg-amber-400 text-amber-950' : 'bg-gray-900/80 text-white'
+                          product.status === 'beta' ? 'bg-amber-400 text-amber-950' : 'bg-gray-900/80 dark:bg-gray-950/80 dark:ring-1 dark:ring-white/20 text-white'
                         }`}>
                           {product.status === 'beta' ? 'Beta' : 'Coming soon'}
                         </span>
@@ -100,8 +100,8 @@ const ProductsPage = () => {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full aspect-video bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-                          <Package className="h-16 w-16 text-blue-600" />
+                        <div className="w-full aspect-video bg-gradient-to-br from-blue-50 dark:from-gray-800 to-indigo-100 dark:to-gray-900 flex items-center justify-center">
+                          <Package className="h-16 w-16 text-blue-600 dark:text-blue-400" />
                         </div>
                       )}
 
@@ -109,29 +109,29 @@ const ProductsPage = () => {
                       <div className="p-6 flex flex-col flex-grow">
                         <div className="flex items-center justify-between mb-4">
                           {product.org_services?.name ? (
-                            <span className="text-sm font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                            <span className="text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full">
                               {product.org_services.name}
                             </span>
                           ) : (
                             <span />
                           )}
                           {product.is_free ? (
-                            <span className="text-green-600 font-medium">Free</span>
+                            <span className="text-green-600 dark:text-green-400 font-medium">Free</span>
                           ) : product.price != null ? (
-                            <span className="text-gray-900 font-bold">
+                            <span className="text-gray-900 dark:text-white font-bold">
                               {formatMoney(Number(product.price), product.currency)}
                             </span>
                           ) : (
-                            <span className="text-sm text-gray-500">Contact for pricing</span>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">Contact for pricing</span>
                           )}
                         </div>
 
-                        <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                           {product.name}
                         </h3>
 
                         {product.description && (
-                          <p className="text-gray-600 mb-6 line-clamp-3">{product.description}</p>
+                          <p className="text-gray-600 dark:text-gray-300 mb-6 line-clamp-3">{product.description}</p>
                         )}
 
                         <div className="flex items-center justify-between mt-auto gap-4">
@@ -140,13 +140,13 @@ const ProductsPage = () => {
                               href={site}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center text-sm text-gray-500 hover:text-blue-600"
+                              className="inline-flex items-center text-sm text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
                             >
                               <ExternalLink className="h-4 w-4 mr-2" />
                               Visit site
                             </a>
                           ) : product.org_services?.name ? (
-                            <div className="flex items-center text-sm text-gray-500">
+                            <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
                               <Tag className="h-4 w-4 mr-2" />
                               <span>{product.org_services.name}</span>
                             </div>
@@ -155,7 +155,7 @@ const ProductsPage = () => {
                           )}
                           <Link 
                             to={`/contact?product=${encodeURIComponent(product.name)}`}
-                            className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium"
+                            className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
                           >
                             {product.status === 'coming_soon' ? 'Join the waitlist' : 'Learn More'}
                             <ArrowUpRight className="h-4 w-4 ml-1" />
@@ -167,10 +167,10 @@ const ProductsPage = () => {
                 })}
               </div>
             ) : (
-              <div className="text-center py-12 bg-white rounded-lg shadow-md">
+              <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow-md">
                 <Package className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold mb-2">No Products Available</h3>
-                <p className="text-gray-600 mb-8">
+                <p className="text-gray-600 dark:text-gray-300 mb-8">
                   We're currently updating our product catalog. Check back soon for our latest offerings!
                 </p>
                 <Link 

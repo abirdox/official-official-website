@@ -38,7 +38,7 @@ export const DEFAULT_SETTINGS: OrgSettings = {
   email: 'cryptdox.ethos@gmail.com',
   map_embed_url:
     'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d435.6634906011182!2d90.44821593274474!3d23.724314344993285!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sbd!4v1746384322211!5m2!1sen!2sbd',
-  founding_year: 2016,
+  founding_year: 2023,
   socials: {
     linkedin: 'https://www.linkedin.com/company/108141662',
     github: 'https://github.com/cryptdox',
