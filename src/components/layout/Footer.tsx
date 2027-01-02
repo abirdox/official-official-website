@@ -23,8 +23,12 @@ const Footer = () => {
   const socials = SOCIALS.map((s) => ({ ...s, href: safeUrl(settings.socials[s.key]) })).filter((s) => s.href);
 
   return (
-    <footer className="bg-gray-900 dark:bg-gray-950 dark:border-t dark:border-gray-800 text-white pt-16 pb-8">
-      <div className="container mx-auto px-4">
+    <footer className="relative overflow-hidden bg-gray-900 dark:bg-night-950 text-white pt-16 pb-8">
+      {/* Faint brand line + glow along the top edge. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-protoss/70 to-transparent" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-40 w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-protoss/10 dark:bg-brand-periwinkle/15 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-brand-mazarine/30 blur-3xl" />
+      <div className="container mx-auto px-4 relative">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div>
@@ -38,7 +42,7 @@ const Footer = () => {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-gray-400 hover:text-white"
+                    className="p-2 -m-2 rounded-full text-gray-400 hover:text-white hover:bg-white/5 hover:-translate-y-0.5 hover:shadow-glow-sm motion-reduce:transform-none transition-all duration-300"
                     aria-label={label}
                   >
                     <Icon className="h-6 w-6" />
@@ -50,11 +54,11 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-lg font-semibold mb-4">Quick Links</h3>
+            <h3 className="text-lg font-semibold mb-4 bg-brand-gradient bg-clip-text text-transparent inline-block">Quick Links</h3>
             <ul className="space-y-2">
               {settings.nav_pages.map((page) => (
                 <li key={page}>
-                  <Link to={pagePath(page)} className="text-gray-400 hover:text-white transition-colors">
+                  <Link to={pagePath(page)} className="link-underline text-gray-400 hover:text-white transition-colors">
                     {page === 'about' ? 'About Us' : PAGE_LABELS[page]}
                   </Link>
                 </li>
@@ -65,13 +69,13 @@ const Footer = () => {
           {/* Services */}
           {services.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold mb-4">Our Services</h3>
+              <h3 className="text-lg font-semibold mb-4 bg-brand-gradient bg-clip-text text-transparent inline-block">Our Services</h3>
               <ul className="space-y-2">
                 {services.map((service) => (
                   <li key={service.id}>
                     <Link
                       to={`/services#${serviceAnchor(service)}`}
-                      className="text-gray-400 hover:text-white transition-colors"
+                      className="link-underline text-gray-400 hover:text-white transition-colors"
                     >
                       {service.name}
                     </Link>
@@ -84,25 +88,25 @@ const Footer = () => {
           {/* Contact Info */}
           {(settings.address || settings.phone || settings.email) && (
             <div>
-              <h3 className="text-lg font-semibold mb-4">Contact Info</h3>
+              <h3 className="text-lg font-semibold mb-4 bg-brand-gradient bg-clip-text text-transparent inline-block">Contact Info</h3>
               <ul className="space-y-4">
                 {settings.address && (
                   <li className="flex items-start">
-                    <MapPin className="h-5 w-5 text-blue-500 dark:text-blue-400 mt-1 mr-3 flex-shrink-0" />
+                    <MapPin className="h-5 w-5 text-brand-protoss mt-1 mr-3 flex-shrink-0" />
                     <span className="text-gray-400">{settings.address}</span>
                   </li>
                 )}
                 {settings.phone && (
                   <li className="flex items-center">
-                    <Phone className="h-5 w-5 text-blue-500 dark:text-blue-400 mr-3 flex-shrink-0" />
-                    <a href={telHref(settings.phone)} className="text-gray-400 hover:text-white transition-colors">
+                    <Phone className="h-5 w-5 text-brand-protoss mr-3 flex-shrink-0" />
+                    <a href={telHref(settings.phone)} className="link-underline text-gray-400 hover:text-white transition-colors">
                       {settings.phone}
                     </a>
                   </li>
                 )}
                 {settings.email && (
                   <li className="flex items-center">
-                    <Mail className="h-5 w-5 text-blue-500 dark:text-blue-400 mr-3 flex-shrink-0" />
+                    <Mail className="h-5 w-5 text-brand-protoss mr-3 flex-shrink-0" />
                     <a
                       href={`mailto:${settings.email}`}
                       className="text-gray-400 hover:text-white transition-colors break-all"
@@ -116,7 +120,8 @@ const Footer = () => {
           )}
         </div>
 
-        <div className="border-t border-gray-800 mt-12 pt-8 text-center">
+        <div className="divider-gradient mt-12" />
+        <div className="pt-8 text-center">
           <p className="text-gray-400">
             &copy; {currentYear} {settings.company_name}.{settings.footer_text ? ` ${settings.footer_text}` : ''}
           </p>

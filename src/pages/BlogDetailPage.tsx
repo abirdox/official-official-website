@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Calendar, User, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
-import { RichText } from '../components/ui/Cms';
+import { Reveal, RichText } from '../components/ui/Cms';
 import SEOHead from '../components/seo/SEOHead';
 import StructuredData from '../components/seo/StructuredData';
 import Button from '../components/ui/Button';
@@ -112,14 +112,15 @@ const BlogDetailPage = () => {
             <div className="mb-8">
               <Link
                 to="/blog"
-                className="inline-flex items-center px-4 py-2 rounded-md text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                className="inline-flex items-center px-4 py-2 rounded-md text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 transition-colors"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Blog
               </Link>
             </div>
 
-            <article className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-lg shadow-md">
+            <Reveal>
+            <article className="bg-white glass p-8 md:p-10 rounded-xl shadow-md">
               <header className="mb-8">
                 <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">{post.title}</h1>
                 <div className="flex flex-wrap items-center text-gray-600 dark:text-gray-300 gap-x-6 gap-y-2">
@@ -142,7 +143,7 @@ const BlogDetailPage = () => {
                 {post.tags && post.tags.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-4">
                     {post.tags.map((tag) => (
-                      <span key={tag} className="px-3 py-1 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-sm">
+                      <span key={tag} className="px-3 py-1 bg-blue-50 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-700 dark:text-blue-300 rounded-full text-sm">
                         {tag}
                       </span>
                     ))}
@@ -151,11 +152,12 @@ const BlogDetailPage = () => {
               </header>
 
               {post.content ? (
-                <RichText html={post.content} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg max-w-none" />
+                <RichText html={post.content} className="prose dark:prose-invert dark:prose-a:text-brand-protoss prose-lg max-w-none" />
               ) : (
                 <p className="text-gray-600 dark:text-gray-300">No content available</p>
               )}
             </article>
+            </Reveal>
           </div>
         </div>
       </section>

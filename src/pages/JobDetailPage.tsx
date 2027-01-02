@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Calendar, ArrowLeft, Clock, Send } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import JobTags from '../components/ui/JobTags';
-import { RichText } from '../components/ui/Cms';
+import { Reveal, RichText } from '../components/ui/Cms';
 import SEOHead from '../components/seo/SEOHead';
 import StructuredData from '../components/seo/StructuredData';
 import Button from '../components/ui/Button';
@@ -91,9 +91,9 @@ const JobDetailPage = () => {
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
-            <div className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-lg shadow-md">
+            <Reveal className="bg-white glass p-8 md:p-10 rounded-xl shadow-md">
               <div className="flex flex-col sm:flex-row justify-between gap-4 mb-8">
-                <Link to="/careers" className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
+                <Link to="/careers" className="inline-flex items-center text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300">
                   <ArrowLeft className="h-4 w-4 mr-2" />
                   Back to Careers
                 </Link>
@@ -124,7 +124,7 @@ const JobDetailPage = () => {
                   <RichText
                     // Plain-text descriptions keep their line breaks.
                     html={/<[a-z][\s\S]*>/i.test(job.description) ? job.description : job.description.replace(/\n/g, '<br />')}
-                    className="prose dark:prose-invert dark:prose-a:text-blue-400 max-w-none text-gray-700 dark:text-gray-200"
+                    className="prose dark:prose-invert dark:prose-a:text-brand-protoss max-w-none text-gray-700 dark:text-gray-200"
                   />
                 </div>
               )}
@@ -136,7 +136,7 @@ const JobDetailPage = () => {
                   </Button>
                 </Link>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>

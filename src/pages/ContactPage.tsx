@@ -5,6 +5,7 @@ import { Phone, Mail, MapPin, Send } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import SEOHead from '../components/seo/SEOHead';
 import Button from '../components/ui/Button';
+import { Reveal } from '../components/ui/Cms';
 import { supabase, ORG_ID } from '../lib/supabase';
 import { useSite } from '../lib/SiteProvider';
 import { telHref } from '../lib/utils';
@@ -77,15 +78,15 @@ const ContactPage = () => {
           <div className="max-w-5xl mx-auto">
             <div className="flex flex-col md:flex-row md:gap-12">
               {/* Contact Info */}
-              <div className="md:w-1/3 mb-12 md:mb-0">
+              <Reveal className="md:w-1/3 mb-12 md:mb-0">
                 {intro?.heading && <h1 className="text-2xl font-bold mb-6">{intro.heading}</h1>}
                 {intro?.subheading && <p className="text-gray-600 dark:text-gray-300 mb-8">{intro.subheading}</p>}
                 
                 <div className="space-y-6">
                   {settings.address && (
                     <div className="flex items-start">
-                      <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full mr-4">
-                        <MapPin className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      <div className="bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 p-3 rounded-full mr-4 transition-transform duration-300 hover:scale-110">
+                        <MapPin className="h-6 w-6 text-blue-600 dark:text-brand-protoss" />
                       </div>
                       <div>
                         <h2 className="text-lg font-semibold">Our Location</h2>
@@ -96,14 +97,14 @@ const ContactPage = () => {
                   
                   {settings.email && (
                     <div className="flex items-start">
-                      <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full mr-4">
-                        <Mail className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      <div className="bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 p-3 rounded-full mr-4 transition-transform duration-300 hover:scale-110">
+                        <Mail className="h-6 w-6 text-blue-600 dark:text-brand-protoss" />
                       </div>
                       <div className="min-w-0">
                         <h2 className="text-lg font-semibold">Email Us</h2>
                         <a 
                           href={`mailto:${settings.email}`}
-                          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 break-all"
+                          className="text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300 break-all"
                           aria-label={`Send email to ${settings.email}`}
                         >
                           {settings.email}
@@ -114,14 +115,14 @@ const ContactPage = () => {
                   
                   {settings.phone && (
                     <div className="flex items-start">
-                      <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-full mr-4">
-                        <Phone className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      <div className="bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 p-3 rounded-full mr-4 transition-transform duration-300 hover:scale-110">
+                        <Phone className="h-6 w-6 text-blue-600 dark:text-brand-protoss" />
                       </div>
                       <div>
                         <h2 className="text-lg font-semibold">Call Us</h2>
                         <a 
                           href={telHref(settings.phone)}
-                          className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
+                          className="text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300"
                           aria-label={`Call ${settings.phone}`}
                         >
                           {settings.phone}
@@ -130,10 +131,10 @@ const ContactPage = () => {
                     </div>
                   )}
                 </div>
-              </div>
+              </Reveal>
               
               {/* Contact Form */}
-              <div className="md:w-2/3 bg-white dark:bg-gray-800 rounded-lg shadow-md p-8">
+              <Reveal delay={0.1} className="md:w-2/3 bg-white glass rounded-xl shadow-md p-8">
                 {form?.heading && <h2 className="text-2xl font-bold mb-6">{form.heading}</h2>}
                 {form?.subheading && <p className="text-gray-600 dark:text-gray-300 mb-6 -mt-3">{form.subheading}</p>}
                 
@@ -161,7 +162,7 @@ const ContactPage = () => {
                       <input
                         type="text"
                         id="name"
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm transition ${errors.name ? 'border-red-500' : 'border-gray-300 dark:border-white/15'}`}
                         placeholder="John Doe"
                         aria-describedby={errors.name ? 'name-error' : undefined}
                         {...register('name', { required: 'Name is required' })}
@@ -176,7 +177,7 @@ const ContactPage = () => {
                       <input
                         type="email"
                         id="email"
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm transition ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-white/15'}`}
                         placeholder="john@example.com"
                         aria-describedby={errors.email ? 'email-error' : undefined}
                         {...register('email', { 
@@ -197,7 +198,7 @@ const ContactPage = () => {
                       <textarea
                         id="message"
                         rows={5}
-                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.message ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
+                        className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm transition ${errors.message ? 'border-red-500' : 'border-gray-300 dark:border-white/15'}`}
                         placeholder="Tell us how we can help you..."
                         aria-describedby={errors.message ? 'message-error' : undefined}
                         {...register('message', { 
@@ -224,7 +225,7 @@ const ContactPage = () => {
                     </Button>
                   </form>
                 )}
-              </div>
+              </Reveal>
             </div>
           </div>
         </div>
@@ -235,7 +236,7 @@ const ContactPage = () => {
         <section className="pb-16 md:pb-24">
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
-              <div className="rounded-lg overflow-hidden shadow-md">
+              <div className="rounded-xl overflow-hidden shadow-md dark:ring-1 dark:ring-white/10 dark:shadow-glow">
                 <iframe 
                   src={settings.map_embed_url}
                   width="100%" 

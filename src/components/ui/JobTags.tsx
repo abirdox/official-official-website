@@ -11,7 +11,7 @@ const JobTags = ({ job, large = false }: { job: Job; large?: boolean }) => {
   return (
     <>
       {job.employment_type && (
-        <div className={`flex items-center ${pill} bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full`}>
+        <div className={`flex items-center ${pill} bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-800 dark:text-blue-300 rounded-full`}>
           <Briefcase className={icon} />
           <span>{EMPLOYMENT_LABELS[job.employment_type] ?? job.employment_type}</span>
         </div>
@@ -23,7 +23,7 @@ const JobTags = ({ job, large = false }: { job: Job; large?: boolean }) => {
         </div>
       )}
       {job.department && (
-        <div className={`flex items-center ${pill} bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-full`}>
+        <div className={`flex items-center ${pill} bg-gray-100 dark:bg-night-700 text-gray-800 dark:text-gray-100 rounded-full`}>
           <Building2 className={icon} />
           <span>{job.department}</span>
         </div>

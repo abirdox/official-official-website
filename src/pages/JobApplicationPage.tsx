@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { ArrowLeft, Upload, File, X } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
+import { Reveal } from '../components/ui/Cms';
 import SEOHead from '../components/seo/SEOHead';
 import { supabase, ORG_ID, APPLICATIONS_BUCKET } from '../lib/supabase';
 import { useCrumbs } from '../lib/crumbs';
@@ -186,7 +187,7 @@ const JobApplicationPage = () => {
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto text-center">
-              <div className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-lg shadow-md">
+              <Reveal className="bg-white glass p-8 md:p-10 rounded-xl shadow-md">
                 <div className="w-20 h-20 mx-auto bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mb-6">
                   <svg className="h-10 w-10 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -210,7 +211,7 @@ const JobApplicationPage = () => {
                     </Button>
                   </Link>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -227,13 +228,13 @@ const JobApplicationPage = () => {
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="mb-8">
-              <Link to={job ? jobPath(job) : '/careers'} className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
+              <Link to={job ? jobPath(job) : '/careers'} className="inline-flex items-center text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Job Details
               </Link>
             </div>
             
-            <div className="bg-white dark:bg-gray-800 p-8 md:p-10 rounded-lg shadow-md">
+            <Reveal className="bg-white glass p-8 md:p-10 rounded-xl shadow-md">
               <h2 className="text-2xl font-bold mb-6">Application Form</h2>
               
               {error && (
@@ -248,7 +249,7 @@ const JobApplicationPage = () => {
                   <input
                     type="text"
                     id="applicant_name"
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.applicant_name ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm transition ${errors.applicant_name ? 'border-red-500' : 'border-gray-300 dark:border-white/15'}`}
                     placeholder="John Doe"
                     {...register('applicant_name', { required: 'Name is required' })}
                   />
@@ -262,7 +263,7 @@ const JobApplicationPage = () => {
                   <input
                     type="email"
                     id="email"
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm transition ${errors.email ? 'border-red-500' : 'border-gray-300 dark:border-white/15'}`}
                     placeholder="john@example.com"
                     {...register('email', { 
                       required: 'Email is required',
@@ -282,7 +283,7 @@ const JobApplicationPage = () => {
                   <textarea
                     id="objective"
                     rows={5}
-                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400 transition ${errors.objective ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'}`}
+                    className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm transition ${errors.objective ? 'border-red-500' : 'border-gray-300 dark:border-white/15'}`}
                     placeholder="Tell us why you're interested in this position and what makes you a good fit..."
                     {...register('objective', { 
                       required: 'Objective is required',
@@ -303,7 +304,7 @@ const JobApplicationPage = () => {
                   {!cvFile ? (
                     <div 
                       className={`border-2 border-dashed rounded-lg p-6 text-center ${
-                        fileError ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20' : 'border-gray-300 dark:border-gray-600 hover:border-blue-500 dark:hover:border-blue-400'
+                        fileError ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20' : 'border-gray-300 dark:border-white/15 hover:border-blue-500 dark:hover:border-blue-400'
                       } transition cursor-pointer`}
                       onClick={() => document.getElementById('cv')?.click()}
                     >
@@ -320,9 +321,9 @@ const JobApplicationPage = () => {
                       />
                     </div>
                   ) : (
-                    <div className="border dark:border-gray-700 rounded-lg p-4 flex items-center justify-between">
+                    <div className="border dark:border-white/10 rounded-lg p-4 flex items-center justify-between">
                       <div className="flex items-center">
-                        <File className="h-6 w-6 text-blue-500 dark:text-blue-400 mr-3" />
+                        <File className="h-6 w-6 text-blue-500 dark:text-brand-protoss mr-3" />
                         <div>
                           <p className="text-sm font-medium">{cvFile.name}</p>
                           <p className="text-xs text-gray-500 dark:text-gray-400">{(cvFile.size / 1024).toFixed(0)} KB</p>
@@ -332,7 +333,7 @@ const JobApplicationPage = () => {
                         type="button"
                         onClick={() => setCvFile(null)}
                         aria-label="Remove file"
-                        className="p-1 bg-gray-100 dark:bg-gray-700 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 transition"
+                        className="p-1 bg-gray-100 dark:bg-night-700 rounded-full hover:bg-gray-200 dark:hover:bg-white/15 transition"
                       >
                         <X className="h-5 w-5 text-gray-500 dark:text-gray-400" />
                       </button>
@@ -353,7 +354,7 @@ const JobApplicationPage = () => {
                   Submit Application
                 </Button>
               </form>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>

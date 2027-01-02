@@ -2,9 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Dark theme base: page background + inherited text colour (light theme unchanged). */
+/* Light theme base, set explicitly: with color-scheme "light dark" the
+   browser's default canvas turns dark on devices set to dark mode, even when
+   the visitor picked light. */
+html:not(.dark),
+html:not(.dark) body {
+  background-color: #ffffff;
+  color: #111827;
+}
+
+/* Dark theme base: deep navy page background + inherited text colour. */
 html.dark body {
-  @apply bg-gray-900 text-gray-100;
+  @apply bg-night-900 text-gray-100;
+  background-image: radial-gradient(1200px 600px at 85% -10%, rgba(39, 60, 117, 0.35), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(140, 122, 230, 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* Glassy card surface in dark mode (light mode keeps its white card). */
+  .glass {
+    @apply dark:bg-night-800/60 dark:backdrop-blur-md dark:border dark:border-white/10 dark:shadow-glass;
+  }
+
+  /* Hover lift + brand glow for cards. */
+  .card-hover {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 40px -18px rgba(39, 60, 117, 0.35), 0 0 0 1px rgba(0, 168, 255, 0.12);
+  }
+  html.dark .card-hover:hover {
+    @apply shadow-glow;
+    border-color: rgba(0, 168, 255, 0.28);
+  }
+
+  /* Protoss -> periwinkle gradient text. */
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-brand-gradient-deep dark:bg-brand-gradient;
+  }
+
+  /* Primary gradient button with a moving sheen. */
+  .btn-shimmer {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: shimmer 3.5s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Thin brand divider. */
+  .divider-gradient {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-brand-protoss/50 to-transparent;
+  }
+
+  /* Aurora blobs: large blurred gradient circles drifting slowly. */
+  .aurora-blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(80px);
+    will-change: transform;
+    pointer-events: none;
+  }
+}
+
+/* Animated underline for text links that opt in. */
+.link-underline {
+  background-image: linear-gradient(90deg, #00a8ff, #9c88ff);
+  background-size: 0% 2px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition: background-size 0.3s ease;
+}
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob,
+  .animate-float,
+  .animate-aurora,
+  .animate-aurora-slow,
+  .animate-gradient-x,
+  .btn-shimmer::after {
+    animation: none !important;
+  }
+  .btn-shimmer::after {
+    display: none;
+  }
+  .card-hover,
+  .card-hover:hover {
+    transform: none !important;
+  }
 }
 
 /* Scrollbars hidden site-wide; everything still scrolls. */

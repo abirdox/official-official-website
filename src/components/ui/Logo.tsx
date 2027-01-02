@@ -10,7 +10,7 @@ interface LogoProps {
 const Logo = ({ inverted = false, onClick }: LogoProps) => {
   const { settings } = useSite();
   const textColor = inverted ? 'text-white' : 'text-gray-800 dark:text-gray-100';
-  const accentColor = inverted ? 'text-blue-400' : 'text-blue-600 dark:text-blue-400';
+  const accentColor = inverted ? 'text-blue-400' : 'text-blue-600 dark:text-brand-protoss';
   const name = settings.company_name;
 
   if (settings.logo_url) {

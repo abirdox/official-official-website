@@ -4,7 +4,9 @@ import { motion } from 'framer-motion';
 import { ChevronRight, ArrowRight } from 'lucide-react';
 import Button from '../components/ui/Button';
 import DynamicIcon from '../components/ui/DynamicIcon';
-import { FaqAccordion, RichText, SmartLink } from '../components/ui/Cms';
+import { FaqAccordion, Reveal, RichText, SmartLink } from '../components/ui/Cms';
+import Particles from '../components/effects/Particles';
+import Aurora from '../components/effects/Aurora';
 import SEOHead from '../components/seo/SEOHead';
 import StructuredData from '../components/seo/StructuredData';
 import { supabase, ORG_ID } from '../lib/supabase';
@@ -91,13 +93,17 @@ const HomePage = () => {
 
       {/* Hero Section */}
       {hero && (
-        <section className="relative bg-gradient-to-br from-blue-900 to-indigo-900 text-white pt-32 pb-16 md:pb-24 mt-[-60px]">
+        <section className="relative overflow-hidden bg-gradient-to-br from-brand-pico via-brand-mazarine to-indigo-900 dark:from-night-950 dark:via-night-900 dark:to-brand-pico text-white pt-32 pb-16 md:pb-24 mt-[-60px]">
           {heroBg && (
             <div
-              className="absolute inset-0 bg-cover bg-center opacity-20"
+              className="absolute inset-0 bg-cover bg-center opacity-20 dark:opacity-10"
               style={{ backgroundImage: `url(${JSON.stringify(heroBg)})` }}
             ></div>
           )}
+          <Aurora />
+          <Particles forceDark />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-black/20 dark:to-night-950/60" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 divider-gradient" />
           <div className="container mx-auto px-4 relative z-10">
             <div className="flex flex-col md:flex-row items-center justify-between">
               <div className={`${hero.image_url ? 'md:w-1/2' : 'md:w-2/3'} mb-8 md:mb-0`}>
@@ -113,7 +119,7 @@ const HomePage = () => {
                       : heroLines.map((line, i) => (
                           <Fragment key={i}>
                             {i === heroLines.length - 1 ? (
-                              <span className="text-blue-400">{line}</span>
+                              <span className="bg-brand-gradient bg-[length:200%_auto] animate-gradient-x bg-clip-text text-transparent">{line}</span>
                             ) : (
                               <>
                                 {line}
@@ -142,16 +148,18 @@ const HomePage = () => {
                   transition={{ duration: 0.6, delay: 0.4 }}
                 >
                   {hero.cta_label && (
-                    <SmartLink to={hero.cta_link}>
-                      <Button size="lg">
+                    <SmartLink to={hero.cta_link} className="group relative inline-block rounded-md">
+                      {/* Soft animated halo behind the primary CTA. */}
+                      <span aria-hidden="true" className="absolute -inset-1 rounded-lg bg-brand-gradient bg-[length:200%_auto] animate-gradient-x opacity-50 blur-md transition-opacity duration-300 group-hover:opacity-80" />
+                      <Button size="lg" className="relative">
                         {hero.cta_label}
-                        <ChevronRight className="ml-2 h-5 w-5" />
+                        <ChevronRight className="ml-2 h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
                       </Button>
                     </SmartLink>
                   )}
                   {hero.cta2_label && (
                     <SmartLink to={hero.cta2_link}>
-                      <Button variant="outline" size="lg" className="text-white border-white hover:bg-white/10 dark:!text-white dark:!border-white dark:hover:!bg-white/10">
+                      <Button variant="outline" size="lg" className="text-white border-white/70 hover:bg-white/10 hover:border-white backdrop-blur-sm dark:!text-white dark:!border-white/40 dark:hover:!border-brand-protoss dark:hover:!bg-white/10">
                         {hero.cta2_label}
                       </Button>
                     </SmartLink>
@@ -159,11 +167,12 @@ const HomePage = () => {
                 </motion.div>
               </div>
               {hero.image_url && (
-                <div className="md:w-1/2">
+                <div className="md:w-1/2 relative animate-float">
+                  <div aria-hidden="true" className="absolute -inset-4 rounded-3xl bg-brand-gradient opacity-30 blur-2xl" />
                   <motion.img 
                     src={hero.image_url} 
                     alt={heroLines.join(' ') || settings.company_name} 
-                    className="rounded-xl shadow-2xl w-full"
+                    className="relative rounded-xl shadow-2xl w-full ring-1 ring-white/15"
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.6, delay: 0.2 }}
@@ -178,31 +187,35 @@ const HomePage = () => {
 
       {/* Services Section */}
       {servicesIntro && services.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50 dark:bg-gray-950">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
+        <section className="relative overflow-hidden py-16 md:py-24 bg-gray-50 dark:bg-night-950">
+          <Aurora intensity="subtle" />
+          <div className="container mx-auto px-4 relative">
+            <Reveal className="text-center mb-16">
               {servicesIntro.heading && <h2 className="text-3xl md:text-4xl font-bold mb-4">{servicesIntro.heading}</h2>}
+              <div aria-hidden="true" className="mx-auto mb-5 h-1 w-16 rounded-full bg-brand-gradient" />
               {servicesIntro.subheading && (
                 <p className="text-lg text-gray-600 dark:text-gray-300 max-w-xl mx-auto">{servicesIntro.subheading}</p>
               )}
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
               {services.map((service, index) => (
                 <motion.div 
                   key={service.id} 
-                  className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow"
+                  className="group bg-white glass p-8 rounded-xl shadow-md hover:shadow-lg card-hover"
                   whileHover={{ y: -5 }}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   viewport={{ once: true }}
                 >
-                  <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-12 w-12 text-blue-600 dark:text-blue-400 mb-4" />
+                  <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 ring-1 ring-blue-100 dark:bg-brand-protoss/10 dark:ring-brand-protoss/25 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">
+                    <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-8 w-8 text-blue-600 dark:text-brand-protoss" />
+                  </div>
                   <h3 className="text-xl font-bold mb-3">{service.name}</h3>
                   {service.description && <p className="text-gray-600 dark:text-gray-300 mb-4">{service.description}</p>}
-                  <Link to={`/services#${serviceAnchor(service)}`} className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300">
-                    Learn more <ArrowRight className="ml-2 h-4 w-4" />
+                  <Link to={`/services#${serviceAnchor(service)}`} className="inline-flex items-center text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300">
+                    <span className="link-underline">Learn more</span> <ArrowRight className="ml-2 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                   </Link>
                 </motion.div>
               ))}
@@ -237,7 +250,7 @@ const HomePage = () => {
                   <img 
                     src={about.image_url} 
                     alt={about.heading || settings.company_name} 
-                    className="rounded-xl shadow-lg w-full"
+                    className="rounded-xl shadow-lg dark:shadow-glow w-full ring-1 ring-black/5 dark:ring-white/10 transition-transform duration-500 hover:scale-[1.02] motion-reduce:transform-none"
                     loading="lazy"
                   />
                 </motion.div>
@@ -249,15 +262,15 @@ const HomePage = () => {
                 transition={{ duration: 0.6 }}
                 viewport={{ once: true }}
               >
-                {about.heading && <h2 className="text-3xl md:text-4xl font-bold mb-6">{about.heading}</h2>}
-                <RichText html={about.body} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg text-gray-600 dark:text-gray-300 mb-6 max-w-none" />
+                {about.heading && <h2 className="text-3xl md:text-4xl font-bold mb-6 text-gradient">{about.heading}</h2>}
+                <RichText html={about.body} className="prose dark:prose-invert dark:prose-a:text-brand-protoss prose-lg text-gray-600 dark:text-gray-300 mb-6 max-w-none" />
                 {about.items.length > 0 && (
                   <div className="mb-8">
                     {about.subheading && <h3 className="text-xl font-semibold mb-4">{about.subheading}</h3>}
                     <ul className="space-y-3">
                       {about.items.map((item, i) => (
                         <li key={item.id ?? i} className="flex items-start">
-                          <DynamicIcon name={item.icon} fallback="CheckCircle" className="h-6 w-6 text-green-500 mt-0.5 mr-3 flex-shrink-0" />
+                          <DynamicIcon name={item.icon} fallback="CheckCircle" className="h-6 w-6 text-green-500 dark:text-brand-green mt-0.5 mr-3 flex-shrink-0" />
                           <span className="text-gray-700 dark:text-gray-200">
                             <strong>{item.title}</strong>
                             {item.description && ` - ${item.description}`}
@@ -283,16 +296,17 @@ const HomePage = () => {
 
       {/* Testimonials Section (only real, visible testimonials) */}
       {testimonialsIntro && (isLoading || testimonials.length > 0) && (
-        <section className="py-16 md:py-24 bg-blue-900 text-white">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
+        <section className="relative overflow-hidden py-16 md:py-24 bg-gradient-to-br from-brand-pico via-brand-mazarine to-indigo-900 dark:from-night-950 dark:via-night-850 dark:to-brand-pico text-white">
+          <Aurora />
+          <div className="container mx-auto px-4 relative">
+            <Reveal className="text-center mb-16">
               {testimonialsIntro.heading && (
                 <h2 className="text-3xl md:text-4xl font-bold mb-4">{testimonialsIntro.heading}</h2>
               )}
               {testimonialsIntro.subheading && (
                 <p className="text-lg text-blue-200 max-w-xl mx-auto">{testimonialsIntro.subheading}</p>
               )}
-            </div>
+            </Reveal>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {isLoading
@@ -312,8 +326,8 @@ const HomePage = () => {
                     return (
                       <motion.div 
                         key={testimonial.id} 
-                        className="bg-white/10 backdrop-blur-sm p-8 rounded-lg flex flex-col"
-                        whileHover={{ y: -5, backgroundColor: 'rgba(255, 255, 255, 0.15)' }}
+                        className="bg-white/10 dark:bg-night-800/50 backdrop-blur-md border border-white/10 shadow-glass p-8 rounded-xl flex flex-col transition-[box-shadow,border-color] duration-300 hover:shadow-glow hover:border-brand-protoss/30"
+                        whileHover={{ y: -6 }}
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -345,17 +359,19 @@ const HomePage = () => {
 
       {/* FAQ Section */}
       {faqIntro && faqs.length > 0 && (
-        <section className="py-16 md:py-24 bg-gray-50 dark:bg-gray-950">
-          <div className="container mx-auto px-4">
+        <section className="relative overflow-hidden py-16 md:py-24 bg-gray-50 dark:bg-night-950">
+          <Aurora intensity="subtle" />
+          <div className="container mx-auto px-4 relative">
             <div className="max-w-3xl mx-auto">
-              <div className="text-center mb-12">
+              <Reveal className="text-center mb-12">
                 {faqIntro.heading && <h2 className="text-3xl md:text-4xl font-bold mb-4">{faqIntro.heading}</h2>}
+                <div aria-hidden="true" className="mx-auto mb-5 h-1 w-16 rounded-full bg-brand-gradient" />
                 {faqIntro.subheading && <p className="text-lg text-gray-600 dark:text-gray-300">{faqIntro.subheading}</p>}
-              </div>
+              </Reveal>
               <FaqAccordion faqs={faqs} />
               {faqIntro.cta_label && (
                 <div className="text-center mt-10">
-                  <SmartLink to={faqIntro.cta_link} className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium">
+                  <SmartLink to={faqIntro.cta_link} className="inline-flex items-center text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300 font-medium">
                     {faqIntro.cta_label} <ArrowRight className="ml-2 h-4 w-4" />
                   </SmartLink>
                 </div>
@@ -369,7 +385,10 @@ const HomePage = () => {
       {cta && (
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4">
-            <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-10 md:p-16 text-white text-center">
+            <Reveal className="relative overflow-hidden bg-brand-gradient-deep bg-[length:200%_200%] animate-gradient-x rounded-2xl p-10 md:p-16 text-white text-center shadow-xl dark:shadow-glow">
+              <div aria-hidden="true" className="aurora-blob animate-aurora -top-20 -left-10 h-64 w-64 bg-white/20" />
+              <div aria-hidden="true" className="aurora-blob animate-aurora-slow -bottom-24 -right-10 h-72 w-72 bg-brand-periwinkle/40" />
+              <div className="relative">
               {cta.heading && <h2 className="text-3xl md:text-4xl font-bold mb-6">{cta.heading}</h2>}
               {cta.subheading && <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">{cta.subheading}</p>}
               <div className="flex flex-col sm:flex-row justify-center gap-4">
@@ -378,7 +397,7 @@ const HomePage = () => {
                     <Button 
                       variant="outline"
                       size="lg" 
-                      className="bg-white !text-blue-600 hover:!bg-blue-600 hover:!text-white dark:!border-gray-300"
+                      className="bg-white !text-blue-700 hover:!bg-white/90 hover:shadow-xl !border-white"
                     >
                       {cta.cta_label}
                     </Button>
@@ -396,7 +415,8 @@ const HomePage = () => {
                   </SmartLink>
                 )}
               </div>
-            </div>
+              </div>
+            </Reveal>
           </div>
         </section>
       )}

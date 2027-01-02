@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, User, ArrowRight, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
-import { SectionIntro } from '../components/ui/Cms';
+import { Reveal, SectionIntro } from '../components/ui/Cms';
 import SEOHead from '../components/seo/SEOHead';
 import Button from '../components/ui/Button';
 import { supabase, ORG_ID } from '../lib/supabase';
@@ -96,7 +96,7 @@ const BlogPage = () => {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search posts..."
-                    className="w-full md:w-80 px-4 py-2 pr-10 border dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400"
+                    className="w-full md:w-80 px-4 py-2 pr-10 border dark:border-white/15 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm"
                     aria-label="Search blog posts"
                   />
                   <button
@@ -118,7 +118,7 @@ const BlogPage = () => {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="px-2 py-1 border dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-gray-900 dark:text-gray-100 dark:placeholder-gray-500 dark:focus:ring-blue-400"
+                  className="px-2 py-1 border dark:border-white/15 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none dark:bg-night-950/60 dark:text-gray-100 dark:placeholder-brand-slate dark:focus:ring-brand-protoss/60 dark:focus:border-brand-protoss dark:focus:shadow-glow-sm"
                 >
                   <option value={6}>6</option>
                   <option value={12}>12</option>
@@ -136,25 +136,25 @@ const BlogPage = () => {
             ) : posts.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {posts.map((post) => {
+                  {posts.map((post, idx) => {
                     const author = post.author_member_id ? authors[post.author_member_id] : undefined;
                     const date = blogDate(post);
                     const excerpt = post.excerpt || stripHtml(post.content, 200);
                     return (
-                      <article 
-                        key={post.id} 
-                        className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
-                      >
+                      <Reveal key={post.id} delay={(idx % 2) * 0.1} className="h-full">
+                      <article className="group h-full bg-white glass rounded-xl shadow-md hover:shadow-lg card-hover overflow-hidden flex flex-col">
                         {post.cover_image_url && (
                           <Link to={blogPath(post)} tabIndex={-1} aria-hidden="true">
-                            <img src={post.cover_image_url} alt="" className="w-full aspect-video object-cover" loading="lazy" />
+                            <div className="overflow-hidden">
+                              <img src={post.cover_image_url} alt="" className="w-full aspect-video object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none" loading="lazy" />
+                            </div>
                           </Link>
                         )}
                         <div className="p-8 flex flex-col flex-grow">
                           <h2 className="text-2xl font-bold mb-4">
                             <Link 
                               to={blogPath(post)} 
-                              className="text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                              className="text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-brand-protoss transition-colors"
                             >
                               {post.title}
                             </Link>
@@ -176,7 +176,7 @@ const BlogPage = () => {
                           {post.tags && post.tags.length > 0 && (
                             <div className="flex flex-wrap gap-2 mb-4">
                               {post.tags.map((tag) => (
-                                <span key={tag} className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 rounded-full text-xs">
+                                <span key={tag} className="px-2 py-0.5 bg-blue-50 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-700 dark:text-blue-300 rounded-full text-xs">
                                   {tag}
                                 </span>
                               ))}
@@ -187,13 +187,14 @@ const BlogPage = () => {
                           
                           <Link 
                             to={blogPath(post)}
-                            className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 mt-auto"
+                            className="inline-flex items-center text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300 mt-auto"
                             aria-label={`Read more about ${post.title}`}
                           >
                             Read More <ArrowRight className="ml-2 h-4 w-4" />
                           </Link>
                         </div>
                       </article>
+                      </Reveal>
                     );
                   })}
                 </div>

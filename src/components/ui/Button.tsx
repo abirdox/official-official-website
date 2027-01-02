@@ -25,14 +25,14 @@ const Button = ({
   ...props
 }: ButtonProps) => {
   // Base classes
-  const baseClasses = 'inline-flex items-center justify-center font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-gray-900';
+  const baseClasses = 'inline-flex items-center justify-center font-medium rounded-md transition-all duration-300 ease-out hover:-translate-y-0.5 active:translate-y-0 motion-reduce:transform-none focus:outline-none focus:ring-2 focus:ring-offset-2 dark:focus:ring-offset-night-900';
   
   // Variant classes
   const variantClasses = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
-    secondary: 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-gray-600 focus:ring-gray-500',
-    outline: 'bg-transparent border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-gray-500',
-    ghost: 'bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 focus:ring-gray-500',
+    primary: 'btn-shimmer bg-brand-gradient-deep bg-[length:200%_100%] bg-left hover:bg-right text-white shadow-md shadow-brand-protoss/20 hover:shadow-glow-sm focus:ring-brand-protoss',
+    secondary: 'bg-gray-200 dark:bg-night-700 dark:ring-1 dark:ring-white/10 hover:shadow-md text-gray-800 dark:text-gray-100 hover:bg-gray-300 dark:hover:bg-white/15 focus:ring-gray-500',
+    outline: 'bg-transparent border border-gray-300 dark:border-white/15 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 focus:ring-gray-500',
+    ghost: 'bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5 focus:ring-gray-500',
     danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
   };
   
@@ -57,6 +57,7 @@ const Button = ({
       disabled={disabled || isLoading}
       {...props}
     >
+      <span className="relative z-[2] inline-flex items-center">
       {isLoading ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -68,6 +69,7 @@ const Button = ({
           {children}
         </>
       )}
+      </span>
     </button>
   );
 };

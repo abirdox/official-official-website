@@ -46,15 +46,16 @@ const ServicesPage = () => {
               {services.map((service, index) => (
                 <motion.div
                   key={service.id}
-                  className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow"
+                  className="bg-white glass p-8 rounded-lg shadow-md hover:shadow-lg card-hover"
+                  whileHover={{ y: -6 }}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   viewport={{ once: true }}
                 >
-                  <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-16 w-16 text-blue-600 dark:text-blue-400 mb-4" />
+                  <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-16 w-16 text-blue-600 dark:text-brand-protoss mb-4" />
                   <h2 className="text-2xl font-bold mb-4">
-                    <Link to={`#${serviceAnchor(service)}`} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+                    <Link to={`#${serviceAnchor(service)}`} className="hover:text-blue-600 dark:hover:text-brand-protoss transition-colors">
                       {service.name}
                     </Link>
                   </h2>
@@ -78,7 +79,7 @@ const ServicesPage = () => {
           <section
             key={service.id}
             id={serviceAnchor(service)}
-            className={`py-16 md:py-24 scroll-mt-28 ${index % 2 === 1 ? 'bg-gray-50 dark:bg-gray-950' : ''}`}
+            className={`py-16 md:py-24 scroll-mt-28 ${index % 2 === 1 ? 'bg-gray-50 dark:bg-night-950' : ''}`}
           >
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
@@ -94,12 +95,13 @@ const ServicesPage = () => {
                       <img
                         src={service.image_url}
                         alt={service.name}
-                        className="rounded-xl shadow-lg w-full"
+                        className="rounded-xl shadow-lg dark:shadow-glow dark:ring-1 dark:ring-white/10 w-full transition-transform duration-500 hover:scale-[1.02] motion-reduce:transform-none"
                         loading="lazy"
                       />
                     ) : (
-                      <div className="rounded-xl bg-gradient-to-br from-blue-50 dark:from-gray-800 to-indigo-100 dark:to-gray-900 aspect-[4/3] flex items-center justify-center">
-                        <DynamicIcon name={service.lucide_icon} fallback="Code" className="h-24 w-24 text-blue-600 dark:text-blue-400" />
+                      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-blue-50 dark:from-night-800 to-indigo-100 dark:to-night-700 dark:ring-1 dark:ring-white/10 dark:shadow-glow aspect-[4/3] flex items-center justify-center">
+                        <div aria-hidden="true" className="aurora-blob animate-aurora h-48 w-48 bg-brand-protoss/20 dark:bg-brand-protoss/30" />
+                        <DynamicIcon name={service.lucide_icon} fallback="Code" className="relative h-24 w-24 text-blue-600 dark:text-brand-protoss animate-float" />
                       </div>
                     )}
                   </motion.div>
@@ -112,7 +114,7 @@ const ServicesPage = () => {
                   >
                     <h2 className="text-3xl font-bold mb-6">{service.name}</h2>
                     {service.description && <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">{service.description}</p>}
-                    <RichText html={service.long_description} className="prose dark:prose-invert dark:prose-a:text-blue-400 max-w-none text-gray-600 dark:text-gray-300 mb-6" />
+                    <RichText html={service.long_description} className="prose dark:prose-invert dark:prose-a:text-brand-protoss max-w-none text-gray-600 dark:text-gray-300 mb-6" />
 
                     {features.length > 0 && (
                       <>

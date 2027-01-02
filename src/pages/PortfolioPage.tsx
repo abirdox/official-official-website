@@ -15,13 +15,13 @@ import type { Project } from '../lib/types';
 const getProjectIcon = (technologies: string[] | null) => {
   const tech = (technologies ?? []).join(' ').toLowerCase();
   if (tech.includes('cloud') || tech.includes('aws') || tech.includes('azure')) {
-    return <Cloud className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
+    return <Cloud className="h-8 w-8 text-blue-600 dark:text-brand-protoss" />;
   } else if (tech.includes('ai') || tech.includes('ml') || tech.includes('tensorflow')) {
-    return <BrainCircuit className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
+    return <BrainCircuit className="h-8 w-8 text-blue-600 dark:text-brand-protoss" />;
   } else if (tech.includes('video') || tech.includes('media') || tech.includes('animation')) {
-    return <Film className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
+    return <Film className="h-8 w-8 text-blue-600 dark:text-brand-protoss" />;
   }
-  return <Code className="h-8 w-8 text-blue-600 dark:text-blue-400" />;
+  return <Code className="h-8 w-8 text-blue-600 dark:text-brand-protoss" />;
 };
 
 const PortfolioPage = () => {
@@ -69,7 +69,8 @@ const PortfolioPage = () => {
                   return (
                     <motion.div
                       key={project.id}
-                      className="bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden"
+                      className="bg-white glass rounded-lg shadow-md hover:shadow-lg card-hover overflow-hidden"
+                      whileHover={{ y: -6 }}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -88,14 +89,14 @@ const PortfolioPage = () => {
                           {project.image_url ? (
                             <h3 className="text-xl font-bold">{project.title}</h3>
                           ) : (
-                            <div className="bg-blue-100 dark:bg-blue-900/30 p-3 rounded-lg">{getProjectIcon(project.technology_used)}</div>
+                            <div className="bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 p-3 rounded-lg">{getProjectIcon(project.technology_used)}</div>
                           )}
                           {link && (
                             <a 
                               href={link} 
                               target="_blank" 
                               rel="noopener noreferrer"
-                              className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 flex-shrink-0"
+                              className="text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300 flex-shrink-0"
                               aria-label={`Open ${project.title}`}
                             >
                               <ExternalLink className="h-6 w-6" />
@@ -111,7 +112,7 @@ const PortfolioPage = () => {
                             {project.technology_used.map((tech, i) => (
                               <span 
                                 key={i}
-                                className="px-3 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full text-sm"
+                                className="px-3 py-1 bg-gray-100 dark:bg-night-700 text-gray-700 dark:text-gray-200 rounded-full text-sm"
                               >
                                 {tech}
                               </span>

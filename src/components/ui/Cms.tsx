@@ -41,6 +41,29 @@ export const SmartLink = ({
   );
 };
 
+/** Fades + slides its children in once when scrolled into view. */
+export const Reveal = ({
+  children,
+  className,
+  delay = 0,
+  y = 24,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  y?: number;
+}) => (
+  <motion.div
+    className={className}
+    initial={{ opacity: 0, y }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: '-60px' }}
+    transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+  >
+    {children}
+  </motion.div>
+);
+
 /** Sanitized rich text (HTML) from the CMS. */
 export const RichText = ({ html, className }: { html: string | null | undefined; className?: string }) => {
   const clean = sanitizeHtml(html);
@@ -55,7 +78,12 @@ export const FaqAccordion = ({ faqs, dark = false }: { faqs: Faq[]; dark?: boole
       {faqs.map((faq) => {
         const isOpen = open === faq.id;
         return (
-          <div key={faq.id} className={`rounded-lg shadow-md overflow-hidden ${dark ? 'bg-white/10' : 'bg-white dark:bg-gray-800'}`}>
+          <div
+            key={faq.id}
+            className={`rounded-lg shadow-md overflow-hidden transition-[box-shadow,border-color] duration-300 ${
+              dark ? 'bg-white/10' : 'bg-white glass'
+            } ${isOpen ? 'dark:border-brand-protoss/30 dark:shadow-glow' : 'hover:shadow-lg'}`}
+          >
             <button
               type="button"
               className="w-full flex items-center justify-between text-left px-6 py-4 font-semibold text-lg"
@@ -63,10 +91,12 @@ export const FaqAccordion = ({ faqs, dark = false }: { faqs: Faq[]; dark?: boole
               onClick={() => setOpen(isOpen ? null : faq.id)}
             >
               <span>{faq.question}</span>
-              <ChevronDown className={`h-5 w-5 flex-shrink-0 ml-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown
+                className={`h-5 w-5 flex-shrink-0 ml-4 transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-600 dark:text-brand-protoss' : ''}`}
+              />
             </button>
             {isOpen && (
-              <RichText html={faq.answer} className={`px-6 pb-5 prose dark:prose-invert dark:prose-a:text-blue-400 max-w-none ${dark ? 'prose-invert' : 'text-gray-600 dark:text-gray-300'}`} />
+              <RichText html={faq.answer} className={`px-6 pb-5 prose dark:prose-invert dark:prose-a:text-brand-protoss max-w-none ${dark ? 'prose-invert' : 'text-gray-600 dark:text-gray-300'}`} />
             )}
           </div>
         );
@@ -79,9 +109,12 @@ export const FaqAccordion = ({ faqs, dark = false }: { faqs: Faq[]; dark?: boole
 export const CtaBand = ({ section }: { section: PageSection | undefined }) => {
   if (!section) return null;
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-br from-blue-600 to-indigo-700 text-white">
-      <div className="container mx-auto px-4">
-        <div className="max-w-4xl mx-auto text-center">
+    <section className="relative overflow-hidden py-16 md:py-24 bg-brand-gradient-deep bg-[length:200%_200%] animate-gradient-x dark:bg-none dark:bg-gradient-to-br dark:from-night-850 dark:via-brand-pico dark:to-night-900 text-white">
+      <div aria-hidden="true" className="aurora-blob animate-aurora -top-24 left-[10%] h-72 w-72 bg-white/15 dark:bg-brand-protoss/25" />
+      <div aria-hidden="true" className="aurora-blob animate-aurora-slow -bottom-28 right-[8%] h-80 w-80 bg-brand-periwinkle/30" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 divider-gradient" />
+      <div className="container mx-auto px-4 relative">
+        <Reveal className="max-w-4xl mx-auto text-center">
           {section.heading && <h2 className="text-3xl md:text-4xl font-bold mb-6">{section.heading}</h2>}
           {section.subheading && <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">{section.subheading}</p>}
           <RichText html={section.body} className="prose prose-invert mx-auto mb-8" />
@@ -90,7 +123,7 @@ export const CtaBand = ({ section }: { section: PageSection | undefined }) => {
               {section.cta_label && (
                 <SmartLink
                   to={section.cta_link}
-                  className="px-8 py-3 bg-white text-blue-600 font-medium rounded-md hover:bg-blue-50 transition-colors"
+                  className="btn-shimmer inline-block px-8 py-3 bg-white text-blue-700 font-medium rounded-md shadow-lg hover:shadow-glow-sm hover:-translate-y-0.5 motion-reduce:transform-none transition-all duration-300"
                 >
                   {section.cta_label}
                 </SmartLink>
@@ -98,14 +131,14 @@ export const CtaBand = ({ section }: { section: PageSection | undefined }) => {
               {section.cta2_label && (
                 <SmartLink
                   to={section.cta2_link}
-                  className="px-8 py-3 border border-white text-white font-medium rounded-md hover:bg-white/10 transition-colors"
+                  className="inline-block px-8 py-3 border border-white/70 text-white font-medium rounded-md hover:bg-white/10 hover:border-white hover:-translate-y-0.5 motion-reduce:transform-none transition-all duration-300"
                 >
                   {section.cta2_label}
                 </SmartLink>
               )}
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -123,11 +156,17 @@ export const SectionIntro = ({
 }) => {
   if (!section || (!section.heading && !section.subheading && !section.body)) return null;
   return (
-    <div className={className}>
-      {section.heading && <Tag className="text-3xl md:text-4xl font-bold mb-6">{section.heading}</Tag>}
+    <Reveal className={className}>
+      {section.heading && <Tag className="text-3xl md:text-4xl font-bold mb-4">{section.heading}</Tag>}
+      {section.heading && (
+        <div
+          aria-hidden="true"
+          className={`mb-6 h-1 w-16 rounded-full bg-brand-gradient ${className.includes('text-center') ? 'mx-auto' : ''}`}
+        />
+      )}
       {section.subheading && <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300">{section.subheading}</p>}
-      <RichText html={section.body} className="prose dark:prose-invert dark:prose-a:text-blue-400 prose-lg mx-auto mt-4 text-gray-600 dark:text-gray-300" />
-    </div>
+      <RichText html={section.body} className="prose dark:prose-invert dark:prose-a:text-brand-protoss prose-lg mx-auto mt-4 text-gray-600 dark:text-gray-300" />
+    </Reveal>
   );
 };
 
@@ -153,9 +192,9 @@ export const IconCard = ({
         />
       ) : (
         <div
-          className={`${centered ? 'w-16 h-16 mx-auto' : 'h-14 w-14'} bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-6`}
+          className={`${centered ? 'w-16 h-16 mx-auto' : 'h-14 w-14'} bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 rounded-full flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110`}
         >
-          <DynamicIcon name={item.icon} className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+          <DynamicIcon name={item.icon} className="h-8 w-8 text-blue-600 dark:text-brand-protoss" />
         </div>
       )}
       <h3 className="text-xl font-bold mb-4">{item.title}</h3>
@@ -164,7 +203,8 @@ export const IconCard = ({
   );
   return (
     <motion.div
-      className={`bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md ${centered ? 'text-center' : ''}`}
+      className={`group bg-white glass card-hover p-8 rounded-lg shadow-md hover:shadow-lg ${centered ? 'text-center' : ''}`}
+      whileHover={{ y: -6 }}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.1 }}

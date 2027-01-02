@@ -53,7 +53,7 @@ const ProductsPage = () => {
                   transition={{ duration: 0.6 }}
                   viewport={{ once: true }}
                 >
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-medium mb-4">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-blue-100 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 text-blue-600 dark:text-brand-protoss text-sm font-medium mb-4">
                     <Package className="h-4 w-4 mr-2" />
                     Product Catalog
                   </span>
@@ -76,7 +76,8 @@ const ProductsPage = () => {
                   return (
                     <motion.div
                       key={product.id}
-                      className="group relative bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col"
+                      className="group relative bg-white glass rounded-2xl shadow-lg overflow-hidden hover:shadow-xl card-hover flex flex-col"
+                      whileHover={{ y: -6 }}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -85,7 +86,7 @@ const ProductsPage = () => {
                       {/* Availability (batools 099): nothing for live products */}
                       {product.status === 'beta' || product.status === 'coming_soon' ? (
                         <span className={`absolute top-3 left-3 z-10 text-xs font-semibold px-3 py-1 rounded-full shadow ${
-                          product.status === 'beta' ? 'bg-amber-400 text-amber-950' : 'bg-gray-900/80 dark:bg-gray-950/80 dark:ring-1 dark:ring-white/20 text-white'
+                          product.status === 'beta' ? 'bg-amber-400 text-amber-950' : 'bg-gray-900/80 dark:bg-night-950/80 dark:ring-1 dark:ring-white/20 text-white'
                         }`}>
                           {product.status === 'beta' ? 'Beta' : 'Coming soon'}
                         </span>
@@ -100,8 +101,8 @@ const ProductsPage = () => {
                           loading="lazy"
                         />
                       ) : (
-                        <div className="w-full aspect-video bg-gradient-to-br from-blue-50 dark:from-gray-800 to-indigo-100 dark:to-gray-900 flex items-center justify-center">
-                          <Package className="h-16 w-16 text-blue-600 dark:text-blue-400" />
+                        <div className="w-full aspect-video bg-gradient-to-br from-blue-50 dark:from-night-800 to-indigo-100 dark:to-night-700 flex items-center justify-center">
+                          <Package className="h-16 w-16 text-blue-600 dark:text-brand-protoss" />
                         </div>
                       )}
 
@@ -109,7 +110,7 @@ const ProductsPage = () => {
                       <div className="p-6 flex flex-col flex-grow">
                         <div className="flex items-center justify-between mb-4">
                           {product.org_services?.name ? (
-                            <span className="text-sm font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full">
+                            <span className="text-sm font-medium text-blue-600 dark:text-brand-protoss bg-blue-50 dark:bg-brand-protoss/10 dark:ring-1 dark:ring-brand-protoss/20 px-3 py-1 rounded-full">
                               {product.org_services.name}
                             </span>
                           ) : (
@@ -140,7 +141,7 @@ const ProductsPage = () => {
                               href={site}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center text-sm text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400"
+                              className="inline-flex items-center text-sm text-gray-500 dark:text-gray-400 hover:text-blue-600 dark:hover:text-brand-protoss"
                             >
                               <ExternalLink className="h-4 w-4 mr-2" />
                               Visit site
@@ -155,7 +156,7 @@ const ProductsPage = () => {
                           )}
                           <Link 
                             to={`/contact?product=${encodeURIComponent(product.name)}`}
-                            className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
+                            className="inline-flex items-center text-blue-600 dark:text-brand-protoss hover:text-blue-800 dark:hover:text-blue-300 font-medium"
                           >
                             {product.status === 'coming_soon' ? 'Join the waitlist' : 'Learn More'}
                             <ArrowUpRight className="h-4 w-4 ml-1" />
@@ -167,7 +168,7 @@ const ProductsPage = () => {
                 })}
               </div>
             ) : (
-              <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+              <div className="text-center py-12 bg-white glass rounded-lg shadow-md">
                 <Package className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold mb-2">No Products Available</h3>
                 <p className="text-gray-600 dark:text-gray-300 mb-8">
@@ -175,7 +176,7 @@ const ProductsPage = () => {
                 </p>
                 <Link 
                   to="/contact"
-                  className="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                  className="btn-shimmer inline-flex items-center px-6 py-3 bg-brand-gradient-deep text-white rounded-lg shadow-md shadow-brand-protoss/20 hover:shadow-glow-sm hover:-translate-y-0.5 motion-reduce:transform-none transition-all duration-300"
                 >
                   Contact Sales Team
                 </Link>
