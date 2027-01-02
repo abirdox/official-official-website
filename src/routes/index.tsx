@@ -16,6 +16,7 @@ const ContactPage = lazy(() => import('../pages/ContactPage'));
 const CareersPage = lazy(() => import('../pages/CareersPage'));
 const JobDetailPage = lazy(() => import('../pages/JobDetailPage'));
 const JobApplicationPage = lazy(() => import('../pages/JobApplicationPage'));
+const FaqPage = lazy(() => import('../pages/FaqPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const AppRoutes = () => {
@@ -30,11 +31,12 @@ const AppRoutes = () => {
           <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/team" element={<TeamPage />} />
           <Route path="/blog" element={<BlogPage />} />
-          <Route path="/blog/:id" element={<BlogDetailPage />} />
+          <Route path="/blog/:slug" element={<BlogDetailPage />} />
+          <Route path="/faq" element={<FaqPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/careers" element={<CareersPage />} />
-          <Route path="/careers/:id" element={<JobDetailPage />} />
-          <Route path="/careers/:id/apply" element={<JobApplicationPage />} />
+          <Route path="/careers/:slug" element={<JobDetailPage />} />
+          <Route path="/careers/:slug/apply" element={<JobApplicationPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

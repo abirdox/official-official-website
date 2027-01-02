@@ -1,26 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, User, ArrowRight, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
+import { SectionIntro } from '../components/ui/Cms';
 import SEOHead from '../components/seo/SEOHead';
-import StructuredData from '../components/seo/StructuredData';
 import Button from '../components/ui/Button';
 import { supabase, ORG_ID } from '../lib/supabase';
+import { useSite } from '../lib/SiteProvider';
+import { blogDate, blogPath, loadAuthors, type Author } from '../lib/blog';
+import { stripHtml } from '../lib/utils';
 import dayjs from 'dayjs';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
-
-interface BlogPost {
-  id: string;
-  title: string;
-  content: string | null;
-  created_at: string;
-  created_by: string | null;
-}
+import type { Blog } from '../lib/types';
 
 const ITEMS_PER_PAGE = 6;
 
 const BlogPage = () => {
-  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const { section, settings } = useSite();
+  const [posts, setPosts] = useState<Blog[]>([]);
+  const [authors, setAuthors] = useState<Record<string, Author>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -28,57 +26,47 @@ const BlogPage = () => {
   const [totalPosts, setTotalPosts] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(ITEMS_PER_PAGE);
 
-  const fetchPosts = async (page: number, search: string = '') => {
-    try {
+  const fetchPosts = useCallback(
+    async (page: number, search: string = '') => {
       setIsLoading(true);
-      
-      // Count total posts for pagination
-      const countQuery = supabase
-        .from('org_blogs')
-        .select('id', { count: 'exact' })
-        .eq('org_id', ORG_ID)
-        .eq('is_visible', true);
-        
-      if (search) {
-        countQuery.ilike('title', `%${search}%`);
-      }
-      
-      const { count, error: countError } = await countQuery;
-      
-      if (countError) throw countError;
-      setTotalPosts(count || 0);
-
-      // Fetch posts with pagination
+      setError(null);
       const start = (page - 1) * itemsPerPage;
-      const end = start + itemsPerPage - 1;
+      const run = (orderBy: string) => {
+        let query = supabase
+          .from('org_blogs')
+          .select('*', { count: 'exact' })
+          .eq('org_id', ORG_ID)
+          .eq('is_visible', true)
+          .order(orderBy, { ascending: false })
+          .range(start, start + itemsPerPage - 1);
+        if (search) query = query.ilike('title', `%${search}%`);
+        return query;
+      };
 
-      let query = supabase
-        .from('org_blogs')
-        .select('*')
-        .eq('org_id', ORG_ID)
-        .eq('is_visible', true)
-        .order('created_at', { ascending: false })
-        .range(start, end);
+      // published_at comes with migration 098; older databases sort by created_at.
+      let res = await run('published_at');
+      if (res.error) res = await run('created_at');
 
-      if (search) {
-        query = query.ilike('title', `%${search}%`);
+      if (res.error) {
+        console.error('Error fetching blog posts:', res.error);
+        setError('Failed to load blog posts');
+        setPosts([]);
+      } else {
+        const rows = (res.data ?? []) as Blog[];
+        setPosts(rows);
+        setTotalPosts(res.count ?? rows.length);
+        setAuthors(await loadAuthors(rows));
       }
-
-      const { data, error: fetchError } = await query;
-
-      if (fetchError) throw fetchError;
-      setPosts(data || []);
-    } catch (err) {
-      console.error('Error fetching blog posts:', err);
-      setError('Failed to load blog posts');
-    } finally {
       setIsLoading(false);
-    }
-  };
+    },
+    [itemsPerPage],
+  );
 
   useEffect(() => {
     fetchPosts(currentPage, searchTerm);
-  }, [currentPage, itemsPerPage]);
+    // searchTerm is applied on submit only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, fetchPosts]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,43 +74,19 @@ const BlogPage = () => {
     fetchPosts(1, searchTerm);
   };
 
-  const totalPages = Math.ceil(totalPosts / itemsPerPage);
-
-  const blogData = {
-    name: "CryptDox Blog",
-    description: "Insights, tutorials, and updates from our technology experts",
-    articles: posts.map(post => ({
-      title: post.title,
-      description: post.content ? post.content.replace(/<[^>]*>/g, '').substring(0, 160) : '',
-      publishedTime: post.created_at,
-      url: `https://cryptdox.com/blog/${post.id}`
-    }))
-  };
+  const totalPages = Math.max(1, Math.ceil(totalPosts / itemsPerPage));
 
   return (
     <div>
-      <SEOHead 
-        title="Blog - Technology Insights & Tutorials | CryptDox"
-        description="Stay updated with the latest insights, tutorials, and industry trends from CryptDox's technology experts. Learn about software development, AI, cloud solutions, and more."
-        keywords="technology blog, software development tutorials, AI insights, cloud computing, web development tips, programming tutorials, tech industry news, digital transformation"
-        url="https://cryptdox.com/blog"
-        image="https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&dpr=2"
-      />
+      <SEOHead page="blog" />
 
-      <StructuredData 
-        type="article" 
-        data={blogData}
-      />
-
-      <PageHeader 
-        title="Blog" 
-        subtitle="Insights, tutorials, and updates from our team" 
-        bgImage="https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
+      <PageHeader page="blog" />
 
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
+            <SectionIntro section={section('blog', 'intro')} className="text-center mb-12" />
+
             {/* Search and Limit Controls */}
             <div className="mb-8 flex flex-col md:flex-row gap-4 justify-between items-center">
               <form onSubmit={handleSearch} className="w-full md:w-auto">
@@ -146,15 +110,15 @@ const BlogPage = () => {
               </form>
 
               <div className="flex items-center gap-2">
-                <label className="text-sm text-gray-600">Posts per page:</label>
+                <label className="text-sm text-gray-600" htmlFor="per-page">Posts per page:</label>
                 <select
+                  id="per-page"
                   value={itemsPerPage}
                   onChange={(e) => {
                     setItemsPerPage(Number(e.target.value));
                     setCurrentPage(1);
                   }}
                   className="px-2 py-1 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-                  aria-label="Posts per page"
                 >
                   <option value={6}>6</option>
                   <option value={12}>12</option>
@@ -172,80 +136,96 @@ const BlogPage = () => {
             ) : posts.length > 0 ? (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {posts.map((post) => (
-                    <article 
-                      key={post.id} 
-                      className="bg-white p-8 rounded-lg shadow-md hover:shadow-lg transition-shadow"
-                    >
-                      <h2 className="text-2xl font-bold mb-4">
-                        <Link 
-                          to={`/blog/${post.id}`} 
-                          className="text-gray-800 hover:text-blue-600 transition-colors"
-                        >
-                          {post.title}
-                        </Link>
-                      </h2>
-                      
-                      <div className="flex items-center text-gray-600 mb-4 space-x-4">
-                        <div className="flex items-center">
-                          <Calendar className="h-4 w-4 mr-2" />
-                          <time dateTime={post.created_at}>
-                            {dayjs(post.created_at).format('MMMM D, YYYY')}
-                          </time>
-                        </div>
-                        <div className="flex items-center">
-                          <User className="h-4 w-4 mr-2" />
-                          <span>CryptDox Team</span>
-                        </div>
-                      </div>
-                      
-                      <div className="text-gray-600 mb-4 line-clamp-3">
-                        {post.content ? (
-                          <div dangerouslySetInnerHTML={{ 
-                            __html: post.content.replace(/<[^>]*>/g, '').substring(0, 200) + '...'
-                          }} />
-                        ) : (
-                          'No content available'
-                        )}
-                      </div>
-                      
-                      <Link 
-                        to={`/blog/${post.id}`}
-                        className="inline-flex items-center text-blue-600 hover:text-blue-800"
-                        aria-label={`Read more about ${post.title}`}
+                  {posts.map((post) => {
+                    const author = post.author_member_id ? authors[post.author_member_id] : undefined;
+                    const date = blogDate(post);
+                    const excerpt = post.excerpt || stripHtml(post.content, 200);
+                    return (
+                      <article 
+                        key={post.id} 
+                        className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
                       >
-                        Read More <ArrowRight className="ml-2 h-4 w-4" />
-                      </Link>
-                    </article>
-                  ))}
+                        {post.cover_image_url && (
+                          <Link to={blogPath(post)} tabIndex={-1} aria-hidden="true">
+                            <img src={post.cover_image_url} alt="" className="w-full aspect-video object-cover" loading="lazy" />
+                          </Link>
+                        )}
+                        <div className="p-8 flex flex-col flex-grow">
+                          <h2 className="text-2xl font-bold mb-4">
+                            <Link 
+                              to={blogPath(post)} 
+                              className="text-gray-800 hover:text-blue-600 transition-colors"
+                            >
+                              {post.title}
+                            </Link>
+                          </h2>
+                          
+                          <div className="flex flex-wrap items-center text-gray-600 mb-4 gap-x-4 gap-y-2">
+                            <div className="flex items-center">
+                              <Calendar className="h-4 w-4 mr-2" />
+                              <time dateTime={date}>
+                                {dayjs(date).format('MMMM D, YYYY')}
+                              </time>
+                            </div>
+                            <div className="flex items-center">
+                              <User className="h-4 w-4 mr-2" />
+                              <span>{author?.name || `${settings.company_name} Team`}</span>
+                            </div>
+                          </div>
+
+                          {post.tags && post.tags.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              {post.tags.map((tag) => (
+                                <span key={tag} className="px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full text-xs">
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          
+                          <p className="text-gray-600 mb-4 line-clamp-3">{excerpt || 'No content available'}</p>
+                          
+                          <Link 
+                            to={blogPath(post)}
+                            className="inline-flex items-center text-blue-600 hover:text-blue-800 mt-auto"
+                            aria-label={`Read more about ${post.title}`}
+                          >
+                            Read More <ArrowRight className="ml-2 h-4 w-4" />
+                          </Link>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
 
                 {/* Pagination */}
-                <nav aria-label="Blog pagination" className="mt-12 flex justify-center items-center gap-4">
-                  <Button
-                    variant="outline"
-                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                    disabled={currentPage === 1}
-                    icon={<ChevronLeft className="h-4 w-4" />}
-                    aria-label="Previous page"
-                  >
-                    Previous
-                  </Button>
-                  
-                  <span className="text-gray-600" aria-live="polite">
-                    Page {currentPage} of {totalPages}
-                  </span>
-                  
-                  <Button
-                    variant="outline"
-                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                    disabled={currentPage === totalPages}
-                    icon={<ChevronRight className="h-4 w-4" />}
-                    aria-label="Next page"
-                  >
-                    Next
-                  </Button>
-                </nav>
+                {totalPages > 1 && (
+                  <nav aria-label="Blog pagination" className="mt-12 flex justify-center items-center gap-4">
+                    <Button
+                      variant="outline"
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                      icon={<ChevronLeft className="h-4 w-4" />}
+                      aria-label="Previous page"
+                    >
+                      Previous
+                    </Button>
+                    
+                    <span className="text-gray-600" aria-live="polite">
+                      Page {currentPage} of {totalPages}
+                    </span>
+                    
+                    <Button
+                      variant="outline"
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
+                      disabled={currentPage === totalPages}
+                      icon={<ChevronRight className="h-4 w-4" />}
+                      aria-label="Next page"
+                    >
+                      Next
+                    </Button>
+                  </nav>
+                )}
               </>
             ) : (
               <div className="text-center py-12">

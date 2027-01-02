@@ -1,25 +1,6 @@
 User-agent: *
 Allow: /
-
-# Sitemap
-Sitemap: https://cryptdox.com/sitemap.xml
-
-# Crawl-delay
-Crawl-delay: 1
-
-# Disallow admin areas (if any)
 Disallow: /admin/
 Disallow: /api/
-Disallow: /_next/
-Disallow: /node_modules/
 
-# Allow important pages
-Allow: /
-Allow: /about
-Allow: /services
-Allow: /products
-Allow: /portfolio
-Allow: /team
-Allow: /blog
-Allow: /contact
-Allow: /careers
+Sitemap: https://cryptdox.com/sitemap.xml

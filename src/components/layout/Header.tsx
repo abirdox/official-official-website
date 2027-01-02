@@ -1,32 +1,27 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Logo from '../ui/Logo';
+import { useSite } from '../../lib/SiteProvider';
+import { PAGE_LABELS, pagePath } from '../../lib/defaults';
 
 const Header = () => {
+  const { settings } = useSite();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-    };
-
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
+  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+  const closeMenu = () => setIsMenuOpen(false);
 
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-  };
+  // 'contact' is shown as the button at the end of the menu.
+  const pages = settings.nav_pages.filter((p) => p !== 'contact');
+  const showContact = settings.nav_pages.includes('contact');
 
   const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
     `transition-colors duration-200 ${
@@ -43,29 +38,27 @@ const Header = () => {
     >
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between">
-          <Link to="/" className="flex items-center" onClick={closeMenu}>
-            <Logo />
-          </Link>
+          <Logo onClick={closeMenu} />
 
           {/* Desktop Menu */}
           <nav className="hidden md:flex items-center space-x-8">
-            <NavLink to="/" className={navLinkClasses}>Home</NavLink>
-            <NavLink to="/about" className={navLinkClasses}>About</NavLink>
-            <NavLink to="/services" className={navLinkClasses}>Services</NavLink>
-            {/* <NavLink to="/products" className={navLinkClasses}>Products</NavLink>
-            <NavLink to="/portfolio" className={navLinkClasses}>Portfolio</NavLink>
-            <NavLink to="/team" className={navLinkClasses}>Team</NavLink>
-            <NavLink to="/blog" className={navLinkClasses}>Blog</NavLink>
-            <NavLink to="/careers" className={navLinkClasses}>Careers</NavLink> */}
-            <NavLink to="/contact" className={navLinkClasses}>
-              <button className="px-5 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+            {pages.map((page) => (
+              <NavLink key={page} to={pagePath(page)} end={page === 'home'} className={navLinkClasses}>
+                {PAGE_LABELS[page]}
+              </NavLink>
+            ))}
+            {showContact && (
+              <NavLink
+                to="/contact"
+                className="px-5 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+              >
                 Contact Us
-              </button>
-            </NavLink>
+              </NavLink>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}
-          <button className="md:hidden" onClick={toggleMenu}>
+          <button className="md:hidden" onClick={toggleMenu} aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}>
             {isMenuOpen ? (
               <X className="h-6 w-6 text-gray-700" />
             ) : (
@@ -80,15 +73,11 @@ const Header = () => {
       {isMenuOpen && (
         <div className="md:hidden bg-white p-4 border-t">
           <nav className="flex flex-col space-y-4">
-            <NavLink to="/" className={navLinkClasses} onClick={closeMenu}>Home</NavLink>
-            <NavLink to="/about" className={navLinkClasses} onClick={closeMenu}>About</NavLink>
-            <NavLink to="/services" className={navLinkClasses} onClick={closeMenu}>Services</NavLink>
-            {/* <NavLink to="/products" className={navLinkClasses} onClick={closeMenu}>Products</NavLink>
-            <NavLink to="/portfolio" className={navLinkClasses} onClick={closeMenu}>Portfolio</NavLink>
-            <NavLink to="/team" className={navLinkClasses} onClick={closeMenu}>Team</NavLink>
-            <NavLink to="/blog" className={navLinkClasses} onClick={closeMenu}>Blog</NavLink>
-            <NavLink to="/careers" className={navLinkClasses} onClick={closeMenu}>Careers</NavLink> */}
-            <NavLink to="/contact" className={navLinkClasses} onClick={closeMenu}>Contact</NavLink>
+            {settings.nav_pages.map((page) => (
+              <NavLink key={page} to={pagePath(page)} end={page === 'home'} className={navLinkClasses} onClick={closeMenu}>
+                {PAGE_LABELS[page]}
+              </NavLink>
+            ))}
           </nav>
         </div>
       )}

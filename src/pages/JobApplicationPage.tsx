@@ -4,15 +4,32 @@ import { useForm } from 'react-hook-form';
 import { ArrowLeft, Upload, File, X } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
-import { supabase, ORG_ID, ORG_BUCKET } from '../lib/supabase';
-import dayjs from 'dayjs';
+import SEOHead from '../components/seo/SEOHead';
+import { supabase, ORG_ID, APPLICATIONS_BUCKET } from '../lib/supabase';
+import { useCrumbs } from '../lib/crumbs';
+import { useSite } from '../lib/SiteProvider';
+import { findJob, jobPath } from '../lib/jobs';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import type { Job } from '../lib/types';
 
-interface Job {
-  id: string;
-  title: string;
-  recruitment_expire_date: string | null;
-}
+const ALLOWED_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
+const ALLOWED_EXT = /\.(pdf|docx?)$/i;
+
+/** A storage-safe version of the uploaded file's name. */
+const safeFileName = (name: string) => {
+  const dot = name.lastIndexOf('.');
+  const ext = dot > 0 ? name.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+  const stem = (dot > 0 ? name.slice(0, dot) : name)
+    .normalize('NFKD')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'cv';
+  return ext ? `${stem}.${ext}` : stem;
+};
 
 interface ApplicationFormData {
   applicant_name: string;
@@ -21,8 +38,10 @@ interface ApplicationFormData {
 }
 
 const JobApplicationPage = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const { settings } = useSite();
+  const setLabel = useCrumbs((s) => s.setLabel);
   
   const [job, setJob] = useState<Job | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -40,43 +59,26 @@ const JobApplicationPage = () => {
   } = useForm<ApplicationFormData>();
   
   useEffect(() => {
-    const fetchJobDetails = async () => {
-      if (!id) return;
-      
-      try {
-        const { data, error } = await supabase
-          .from('org_jobs')
-          .select('id, title, recruitment_expire_date')
-          .eq('id', id)
-          .eq('org_id', ORG_ID)
-          .eq('is_visible', true)
-          .single();
-          
-        if (error) throw error;
-        
-        // Check if job has expired
-        if (data) {
-          const today = new Date();
-          const expiryDate = data.recruitment_expire_date ? new Date(data.recruitment_expire_date) : null;
-          
-          if (expiryDate && expiryDate < today) {
-            setError('This job posting has expired');
-          } else {
-            setJob(data);
-          }
-        } else {
-          setError('Job not found');
-        }
-      } catch (err) {
-        console.error('Error fetching job details:', err);
-        setError('Failed to load job details');
-      } finally {
-        setIsLoading(false);
+    if (!slug) return;
+    let alive = true;
+    findJob(slug).then((res) => {
+      if (!alive) return;
+      if (res.status === 'redirect') {
+        navigate(`${jobPath(res.job)}/apply`, { replace: true });
+        return;
       }
+      if (res.status === 'ok') {
+        setJob(res.job);
+        setLabel(slug, res.job.title);
+      } else {
+        setError(res.status === 'expired' ? 'This job posting has expired' : 'Job not found');
+      }
+      setIsLoading(false);
+    });
+    return () => {
+      alive = false;
     };
-    
-    fetchJobDetails();
-  }, [id]);
+  }, [slug, navigate, setLabel]);
   
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -86,8 +88,7 @@ const JobApplicationPage = () => {
       const file = files[0];
       
       // Validate file type
-      const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
-      if (!allowedTypes.includes(file.type)) {
+      if (!ALLOWED_TYPES.includes(file.type) && !ALLOWED_EXT.test(file.name)) {
         setFileError('Please upload a PDF or Word document');
         setCvFile(null);
         return;
@@ -116,36 +117,32 @@ const JobApplicationPage = () => {
     setError(null);
     
     try {
-      // 1. Upload CV to Supabase Storage
-      const fileExt = cvFile.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
-      const filePath = `${ORG_ID}/applications/${fileName}`;
-      
+      // 1. Upload the CV to the private bucket (visitors can write, not read).
+      const filePath = `${ORG_ID}/${Date.now()}-${safeFileName(cvFile.name)}`;
+      const contentType = ALLOWED_TYPES.includes(cvFile.type)
+        ? cvFile.type
+        : /\.pdf$/i.test(cvFile.name)
+          ? 'application/pdf'
+          : /\.docx$/i.test(cvFile.name)
+            ? ALLOWED_TYPES[2]
+            : ALLOWED_TYPES[1];
       const { error: uploadError } = await supabase.storage
-        .from(ORG_BUCKET)
-        .upload(filePath, cvFile, { contentType: cvFile.type });
-        
+        .from(APPLICATIONS_BUCKET)
+        .upload(filePath, cvFile, { contentType, upsert: false });
       if (uploadError) throw uploadError;
-      
-      // 2. Get the public URL for the uploaded file
-      const { data: { publicUrl } } = supabase.storage
-        .from(ORG_BUCKET)
-        .getPublicUrl(filePath);
-      
-      // 3. Submit application details to database
-      const { error: submitError } = await supabase
-        .from('org_job_applications')
-        .insert([
-          {
-            org_id: ORG_ID,
-            job_id: job.id,
-            applicant_name: data.applicant_name,
-            email: data.email,
-            objective: data.objective,
-            cv_url: publicUrl
-          }
-        ]);
-        
+
+      // 2. Record the application. No .select() afterwards: visitors may add
+      //    applications but not read them back.
+      const { error: submitError } = await supabase.from('org_job_applications').insert({
+        org_id: ORG_ID,
+        job_id: job.id,
+        applicant_name: data.applicant_name,
+        email: data.email,
+        objective: data.objective,
+        cv_url: `${APPLICATIONS_BUCKET}/${filePath}`,
+        is_reviewed: false,
+        is_approved: false,
+      });
       if (submitError) throw submitError;
       
       setSubmitSuccess(true);
@@ -184,11 +181,7 @@ const JobApplicationPage = () => {
   if (submitSuccess) {
     return (
       <div>
-        <PageHeader 
-          title="Application Submitted" 
-          subtitle="Thank you for applying" 
-          bgImage="https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-        />
+        <PageHeader page="careers" title="Application Submitted" subtitle="Thank you for applying" />
         
         <section className="py-16 md:py-24">
           <div className="container mx-auto px-4">
@@ -202,7 +195,7 @@ const JobApplicationPage = () => {
                 
                 <h2 className="text-3xl font-bold text-gray-800 mb-4">Application Submitted Successfully!</h2>
                 <p className="text-lg text-gray-600 mb-8">
-                  Thank you for applying for the {job?.title} position at CryptDox. We will review your application and get back to you soon.
+                  Thank you for applying for the {job?.title} position at {settings.company_name}. We will review your application and get back to you soon.
                 </p>
                 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -227,17 +220,14 @@ const JobApplicationPage = () => {
   
   return (
     <div>
-      <PageHeader 
-        title={`Apply for ${job?.title || 'Job'}`} 
-        subtitle="Submit your application" 
-        bgImage="https://images.pexels.com/photos/3184306/pexels-photo-3184306.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
+      <SEOHead title={`Apply for ${job?.title || 'Job'}`} noIndex />
+      <PageHeader page="careers" title={`Apply for ${job?.title || 'Job'}`} subtitle="Submit your application" />
       
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="mb-8">
-              <Link to={`/careers/${id}`} className="inline-flex items-center text-blue-600 hover:text-blue-800">
+              <Link to={job ? jobPath(job) : '/careers'} className="inline-flex items-center text-blue-600 hover:text-blue-800">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Job Details
               </Link>
@@ -341,6 +331,7 @@ const JobApplicationPage = () => {
                       <button
                         type="button"
                         onClick={() => setCvFile(null)}
+                        aria-label="Remove file"
                         className="p-1 bg-gray-100 rounded-full hover:bg-gray-200 transition"
                       >
                         <X className="h-5 w-5 text-gray-500" />

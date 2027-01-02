@@ -1,62 +1,241 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Github, Linkedin, Mail } from 'lucide-react';
+import { Github, Globe, GraduationCap, Briefcase, Linkedin, Mail, X } from 'lucide-react';
+import dayjs from 'dayjs';
 import PageHeader from '../components/ui/PageHeader';
+import { CtaBand, IconCard, SectionIntro } from '../components/ui/Cms';
+import SEOHead from '../components/seo/SEOHead';
 import { supabase, ORG_ID } from '../lib/supabase';
+import { soft } from '../lib/site';
+import { useSite } from '../lib/SiteProvider';
+import { safeUrl } from '../lib/utils';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
+import type { Education, Experience, Member, Team } from '../lib/types';
 
-interface TeamMember {
-  id: string;
-  name: string;
-  description: string | null;
+interface MemberView extends Member {
+  teamIds: string[];
+  skills: { name: string; level: string | null }[];
+  education: Education[];
+  experience: Experience[];
 }
 
+const initials = (name: string) =>
+  name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('');
+
+const Avatar = ({ member, size }: { member: Member; size: string }) =>
+  member.profile_image_url ? (
+    <img src={member.profile_image_url} alt={member.name} className={`${size} rounded-full object-cover`} loading="lazy" />
+  ) : (
+    <div className={`${size} rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-3xl font-bold`}>
+      {initials(member.name)}
+    </div>
+  );
+
+const MemberLinks = ({ member }: { member: Member }) => {
+  const links = [
+    { href: safeUrl(member.github_url), label: 'GitHub', Icon: Github, newTab: true },
+    { href: safeUrl(member.linkedin_url), label: 'LinkedIn', Icon: Linkedin, newTab: true },
+    { href: safeUrl(member.website_url), label: 'Website', Icon: Globe, newTab: true },
+    { href: member.email ? `mailto:${member.email}` : undefined, label: 'Email', Icon: Mail, newTab: false },
+  ].filter((l) => l.href);
+  if (!links.length) return null;
+  return (
+    <div className="flex justify-center space-x-4">
+      {links.map(({ href, label, Icon, newTab }) => (
+        <a
+          key={label}
+          href={href}
+          aria-label={`${member.name} on ${label}`}
+          className="text-gray-600 hover:text-blue-600 transition-colors"
+          onClick={(e) => e.stopPropagation()}
+          {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          <Icon className="h-5 w-5" />
+        </a>
+      ))}
+    </div>
+  );
+};
+
+const period = (start: string | null, end: string | null, openLabel: string) => {
+  const fmt = (d: string) => dayjs(d).format('MMM YYYY');
+  if (!start && !end) return '';
+  return `${start ? fmt(start) : ''} – ${end ? fmt(end) : openLabel}`;
+};
+
+const MemberModal = ({ member, teams, onClose }: { member: MemberView; teams: Team[]; onClose: () => void }) => {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  const memberTeams = teams.filter((t) => member.teamIds.includes(t.id));
+
+  return (
+    <div className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={member.name}
+        className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto no-scrollbar p-8 relative"
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-4 right-4 p-1 rounded-full hover:bg-gray-100"
+          aria-label="Close"
+        >
+          <X className="h-6 w-6 text-gray-500" />
+        </button>
+
+        <div className="text-center mb-6">
+          <div className="flex justify-center mb-4">
+            <Avatar member={member} size="w-32 h-32" />
+          </div>
+          <h2 className="text-2xl font-bold">{member.name}</h2>
+          {member.designation && <p className="text-blue-600 font-medium">{member.designation}</p>}
+          {memberTeams.length > 0 && (
+            <p className="text-sm text-gray-500 mt-1">{memberTeams.map((t) => t.name).join(' · ')}</p>
+          )}
+          <div className="mt-4">
+            <MemberLinks member={member} />
+          </div>
+        </div>
+
+        {member.objective && <p className="text-gray-700 mb-6 whitespace-pre-line">{member.objective}</p>}
+
+        {member.skills.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold mb-3">Skills</h3>
+            <div className="flex flex-wrap gap-2">
+              {member.skills.map((s) => (
+                <span key={s.name} className="px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-sm">
+                  {s.name}
+                  {s.level && <span className="text-gray-400"> · {s.level}</span>}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {member.experience.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold mb-3 flex items-center">
+              <Briefcase className="h-5 w-5 mr-2 text-blue-600" /> Experience
+            </h3>
+            <ul className="space-y-3">
+              {member.experience.map((e) => (
+                <li key={e.id}>
+                  <p className="font-medium">{e.position}</p>
+                  <p className="text-gray-600 text-sm">
+                    {e.company}
+                    {period(e.start_date, e.end_date, 'Present') && ` · ${period(e.start_date, e.end_date, 'Present')}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {member.education.length > 0 && (
+          <div>
+            <h3 className="text-lg font-semibold mb-3 flex items-center">
+              <GraduationCap className="h-5 w-5 mr-2 text-blue-600" /> Education
+            </h3>
+            <ul className="space-y-3">
+              {member.education.map((e) => (
+                <li key={e.id}>
+                  <p className="font-medium">{e.degree}</p>
+                  <p className="text-gray-600 text-sm">
+                    {e.institution}
+                    {period(e.start_date, e.end_date, 'Present') && ` · ${period(e.start_date, e.end_date, 'Present')}`}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </motion.div>
+    </div>
+  );
+};
+
 const TeamPage = () => {
-  const [teams, setTeams] = useState<TeamMember[]>([]);
+  const { section } = useSite();
+  const values = section('team', 'values');
+  const [members, setMembers] = useState<MemberView[]>([]);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [activeTeam, setActiveTeam] = useState<string | null>(null);
+  const [selected, setSelected] = useState<MemberView | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const closeModal = useCallback(() => setSelected(null), []);
 
   useEffect(() => {
-    const fetchTeams = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('org_teams')
-          .select('*')
-          .eq('org_id', ORG_ID)
-          .eq('is_visible', true)
-          .order('sort_order');
+    const load = async () => {
+      const visible = <T,>(table: string, columns = '*') =>
+        soft(supabase.from(table).select(columns).eq('org_id', ORG_ID).eq('is_visible', true).order('sort_order')) as Promise<T[] | null>;
+      const [m, t, mt, ms, edu, exp] = await Promise.all([
+        visible<Member>('org_members'),
+        visible<Team>('org_teams'),
+        soft(supabase.from('org_member_teams').select('member_id, team_id').eq('org_id', ORG_ID)) as Promise<
+          { member_id: string; team_id: string }[] | null
+        >,
+        soft(supabase.from('org_member_skills').select('member_id, level, org_skills (name)').eq('org_id', ORG_ID)) as Promise<
+          { member_id: string; level: string | null; org_skills: { name: string } | null }[] | null
+        >,
+        visible<Education>('org_member_education'),
+        visible<Experience>('org_member_experiences'),
+      ]);
 
-        if (error) throw error;
-        setTeams(data || []);
-      } catch (err) {
-        console.error('Error fetching team data:', err);
+      if (!m) {
         setError('Failed to load team data');
-      } finally {
         setIsLoading(false);
+        return;
       }
+      const by = <T extends { member_id: string }>(rows: T[] | null, id: string) =>
+        (rows ?? []).filter((r) => r.member_id === id);
+      setMembers(
+        m.map((member) => ({
+          ...member,
+          teamIds: by(mt, member.id).map((r) => r.team_id),
+          skills: by(ms, member.id)
+            .filter((r) => r.org_skills?.name)
+            .map((r) => ({ name: r.org_skills!.name, level: r.level })),
+          education: by(edu, member.id),
+          experience: by(exp, member.id),
+        })),
+      );
+      setTeams(t ?? []);
+      setIsLoading(false);
     };
-
-    fetchTeams();
+    load();
   }, []);
+
+  // Only teams that have someone in them become filters.
+  const usedTeams = useMemo(() => teams.filter((t) => members.some((m) => m.teamIds.includes(t.id))), [teams, members]);
+  const shown = activeTeam ? members.filter((m) => m.teamIds.includes(activeTeam)) : members;
+  const activeTeamInfo = usedTeams.find((t) => t.id === activeTeam);
 
   return (
     <div>
-      <PageHeader 
-        title="Our Team" 
-        subtitle="Meet the talented individuals behind CryptDox" 
-        bgImage="https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
+      <SEOHead page="team" />
+
+      <PageHeader page="team" />
 
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Meet Our Experts</h2>
-              <p className="text-lg text-gray-600">
-                Our diverse team of professionals brings together expertise in software development,
-                media production, and AI solutions.
-              </p>
-            </div>
+          <div className="max-w-5xl mx-auto">
+            <SectionIntro section={section('team', 'intro')} />
 
             {isLoading ? (
               <LoadingSpinner />
@@ -64,38 +243,65 @@ const TeamPage = () => {
               <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
                 {error}
               </div>
-            ) : teams.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {teams.map((member, index) => (
-                  <motion.div
-                    key={member.id}
-                    className="bg-white p-6 rounded-lg shadow-md text-center"
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                    viewport={{ once: true }}
-                  >
-                    <img
-                      src={`https://images.pexels.com/photos/${3831645 + index}/pexels-photo-${3831645 + index}.jpeg?auto=compress&cs=tinysrgb&w=400`}
-                      alt={member.name}
-                      className="w-32 h-32 rounded-full mx-auto mb-4 object-cover"
-                    />
-                    <h3 className="text-xl font-bold mb-2">{member.name}</h3>
-                    <p className="text-gray-600 mb-4">{member.description}</p>
-                    <div className="flex justify-center space-x-4">
-                      <a href="#" className="text-gray-600 hover:text-blue-600 transition-colors">
-                        <Github className="h-5 w-5" />
-                      </a>
-                      <a href="#" className="text-gray-600 hover:text-blue-600 transition-colors">
-                        <Linkedin className="h-5 w-5" />
-                      </a>
-                      <a href="#" className="text-gray-600 hover:text-blue-600 transition-colors">
-                        <Mail className="h-5 w-5" />
-                      </a>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+            ) : members.length > 0 ? (
+              <>
+                {usedTeams.length > 1 && (
+                  <div className="flex flex-wrap justify-center gap-2 mb-6" role="tablist" aria-label="Filter by team">
+                    {[{ id: null as string | null, name: 'All' }, ...usedTeams].map((t) => (
+                      <button
+                        key={t.id ?? 'all'}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeTeam === t.id}
+                        onClick={() => setActiveTeam(t.id)}
+                        className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                          activeTeam === t.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        }`}
+                      >
+                        {t.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {activeTeamInfo?.description && (
+                  <p className="text-center text-gray-600 mb-8">{activeTeamInfo.description}</p>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8">
+                  {shown.map((member, index) => (
+                    <motion.div
+                      key={member.id}
+                      className="bg-white p-6 rounded-lg shadow-md text-center cursor-pointer hover:shadow-lg transition-shadow"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: index * 0.1 }}
+                      viewport={{ once: true }}
+                      onClick={() => setSelected(member)}
+                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setSelected(member)}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`View ${member.name}'s profile`}
+                    >
+                      <div className="flex justify-center mb-4">
+                        <Avatar member={member} size="w-32 h-32" />
+                      </div>
+                      <h3 className="text-xl font-bold mb-1">{member.name}</h3>
+                      {member.designation && <p className="text-blue-600 font-medium mb-3">{member.designation}</p>}
+                      {member.objective && <p className="text-gray-600 mb-4 line-clamp-3">{member.objective}</p>}
+                      {member.skills.length > 0 && (
+                        <div className="flex flex-wrap justify-center gap-2 mb-4">
+                          {member.skills.slice(0, 5).map((s) => (
+                            <span key={s.name} className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded-full text-xs">
+                              {s.name}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <MemberLinks member={member} />
+                    </motion.div>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="text-center py-12">
                 <h3 className="text-xl font-semibold mb-2">Team Information Coming Soon</h3>
@@ -109,74 +315,24 @@ const TeamPage = () => {
       </section>
 
       {/* Values Section */}
-      <section className="py-16 md:py-24 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Our Values</h2>
-              <p className="text-lg text-gray-600">
-                The principles that guide our work and collaboration
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <motion.div
-                className="bg-white p-8 rounded-lg shadow-md text-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                viewport={{ once: true }}
-              >
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg className="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-bold mb-4">Innovation</h3>
-                <p className="text-gray-600">
-                  We embrace creativity and forward-thinking approaches to solve complex challenges.
-                </p>
-              </motion.div>
-
-              <motion.div
-                className="bg-white p-8 rounded-lg shadow-md text-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                viewport={{ once: true }}
-              >
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg className="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-bold mb-4">Excellence</h3>
-                <p className="text-gray-600">
-                  We strive for the highest quality in everything we do, consistently exceeding expectations.
-                </p>
-              </motion.div>
-
-              <motion.div
-                className="bg-white p-8 rounded-lg shadow-md text-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                viewport={{ once: true }}
-              >
-                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <svg className="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <h3 className="text-xl font-bold mb-4">Collaboration</h3>
-                <p className="text-gray-600">
-                  We believe in the power of teamwork and open communication to achieve great results.
-                </p>
-              </motion.div>
+      {values && values.items.length > 0 && (
+        <section className="py-16 md:py-24 bg-gray-50">
+          <div className="container mx-auto px-4">
+            <div className="max-w-4xl mx-auto">
+              <SectionIntro section={values} />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {values.items.map((item, i) => (
+                  <IconCard key={item.id ?? i} item={item} index={i} />
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      <CtaBand section={section('team', 'cta')} />
+
+      {selected && <MemberModal member={selected} teams={teams} onClose={closeModal} />}
     </div>
   );
 };

@@ -1,21 +1,31 @@
 import { motion } from 'framer-motion';
+import { useSite } from '../../lib/SiteProvider';
+import type { PageKey } from '../../lib/types';
 
 interface PageHeaderProps {
-  title: string;
-  subtitle?: string;
-  bgImage?: string;
+  /** Reads title, subtitle and background from the page's 'header' section. */
+  page?: PageKey;
+  /** Overrides (detail pages: a post or job title). */
+  title?: string;
+  subtitle?: string | null;
+  bgImage?: string | null;
 }
 
-const PageHeader = ({
-  title,
-  subtitle,
-  bgImage = 'https://images.pexels.com/photos/7130560/pexels-photo-7130560.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260'
-}: PageHeaderProps) => {
+const FALLBACK_BG =
+  'https://images.pexels.com/photos/7130560/pexels-photo-7130560.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260';
+
+const PageHeader = ({ page, title, subtitle, bgImage }: PageHeaderProps) => {
+  const { header } = useSite();
+  const section = page ? header(page) : undefined;
+  const heading = title ?? section?.heading ?? '';
+  const sub = subtitle !== undefined ? subtitle : section?.subheading;
+  const bg = bgImage || section?.image_url || FALLBACK_BG;
+
   return (
     <div 
       className="relative h-[40vh] min-h-[320px] flex items-center justify-center overflow-hidden"
       style={{
-        backgroundImage: `url(${bgImage})`,
+        backgroundImage: `url(${JSON.stringify(bg)})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
       }}
@@ -28,16 +38,16 @@ const PageHeader = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          {title}
+          {heading}
         </motion.h1>
-        {subtitle && (
+        {sub && (
           <motion.p 
             className="text-lg md:text-xl text-gray-200 max-w-2xl mx-auto"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            {subtitle}
+            {sub}
           </motion.p>
         )}
       </div>

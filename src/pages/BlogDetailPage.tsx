@@ -2,161 +2,159 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Calendar, User, ArrowLeft } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
+import { RichText } from '../components/ui/Cms';
 import SEOHead from '../components/seo/SEOHead';
 import StructuredData from '../components/seo/StructuredData';
 import Button from '../components/ui/Button';
 import { supabase, ORG_ID } from '../lib/supabase';
+import { soft } from '../lib/site';
+import { useSite } from '../lib/SiteProvider';
+import { useCrumbs } from '../lib/crumbs';
+import { blogDate, blogPath, loadAuthors, type Author } from '../lib/blog';
+import { SITE_URL } from '../lib/defaults';
+import { isUuid, stripHtml } from '../lib/utils';
 import dayjs from 'dayjs';
 import LoadingSpinner from '../components/ui/LoadingSpinner';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.bubble.css';
-
-interface BlogPost {
-  id: string;
-  title: string;
-  content: string | null;
-  created_at: string;
-  created_by: string | null;
-}
+import type { Blog } from '../lib/types';
 
 const BlogDetailPage = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const [post, setPost] = useState<BlogPost | null>(null);
+  const { header, settings } = useSite();
+  const setLabel = useCrumbs((s) => s.setLabel);
+  const [post, setPost] = useState<Blog | null>(null);
+  const [author, setAuthor] = useState<Author | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!slug) return;
+    let alive = true;
     const fetchPost = async () => {
-      if (!id) return;
+      setIsLoading(true);
+      const base = () => supabase.from('org_blogs').select('*').eq('org_id', ORG_ID).eq('is_visible', true);
+      // Old links use the post id; new ones the slug (migration 098).
+      const row = (await soft(
+        isUuid(slug) ? base().eq('id', slug).maybeSingle() : base().eq('slug', slug).maybeSingle(),
+      )) as Blog | null;
+      if (!alive) return;
 
-      try {
-        const { data, error } = await supabase
-          .from('org_blogs')
-          .select('*')
-          .eq('id', id)
-          .eq('org_id', ORG_ID)
-          .eq('is_visible', true)
-          .single();
-
-        if (error) throw error;
-        setPost(data);
-      } catch (err) {
-        console.error('Error fetching blog post:', err);
-        setError('Failed to load blog post');
-      } finally {
-        setIsLoading(false);
+      if (row && isUuid(slug) && row.slug) {
+        navigate(blogPath(row), { replace: true });
+        return;
       }
+      setPost(row);
+      if (row) {
+        setLabel(slug, row.title);
+        const authors = await loadAuthors([row]);
+        if (alive) setAuthor(row.author_member_id ? authors[row.author_member_id] ?? null : null);
+      }
+      if (alive) setIsLoading(false);
     };
 
     fetchPost();
-  }, [id]);
-
-  const handleBack = () => {
-    navigate(-1); // Go back to previous page
-  };
+    return () => {
+      alive = false;
+    };
+  }, [slug, navigate, setLabel]);
 
   if (isLoading) {
     return <LoadingSpinner fullScreen />;
   }
 
-  if (error || !post) {
+  if (!post) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 py-20">
+        <SEOHead title="Blog post not found" noIndex />
         <div className="text-center max-w-md">
-          <h1 className="text-2xl font-bold text-gray-800 mb-4">
-            {error || 'Blog post not found'}
-          </h1>
+          <h1 className="text-2xl font-bold text-gray-800 mb-4">Blog post not found</h1>
           <p className="text-gray-600 mb-8">
             The blog post you're looking for might have been removed or is temporarily unavailable.
           </p>
-          <Button onClick={handleBack} icon={<ArrowLeft size={18} />}>
-            Back to Blog
-          </Button>
+          <Link to="/blog">
+            <Button icon={<ArrowLeft size={18} />}>Back to Blog</Button>
+          </Link>
         </div>
       </div>
     );
   }
 
-  const articleData = {
-    title: post.title,
-    description: post.content ? post.content.replace(/<[^>]*>/g, '').substring(0, 160) : '',
-    publishedTime: post.created_at,
-    modifiedTime: post.created_at,
-    author: 'CryptDox Team',
-    url: `https://cryptdox.com/blog/${post.id}`,
-    image: 'https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&dpr=2'
-  };
+  const date = blogDate(post);
+  const authorName = author?.name || `${settings.company_name} Team`;
+  const description = post.seo_description || post.excerpt || stripHtml(post.content, 160);
+  const url = `${SITE_URL}${blogPath(post)}`;
+  const image = post.cover_image_url || header('blog').image_url;
 
   return (
     <div>
       <SEOHead 
-        title={`${post.title} | CryptDox Blog`}
-        description={post.content ? post.content.replace(/<[^>]*>/g, '').substring(0, 160) : 'Read the latest insights and updates from CryptDox technology experts.'}
-        keywords="technology blog, software development, AI insights, programming tutorials, tech industry"
-        url={`https://cryptdox.com/blog/${post.id}`}
-        image="https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&dpr=2"
+        title={post.seo_title || `${post.title} | ${settings.company_name} Blog`}
+        description={description}
+        keywords={post.tags?.length ? post.tags.join(', ') : undefined}
+        url={url}
+        image={image}
         type="article"
-        publishedTime={post.created_at}
-        modifiedTime={post.created_at}
-        author="CryptDox Team"
-        section="Technology"
+        publishedTime={date}
+        modifiedTime={post.updated_at}
+        author={authorName}
+        tags={post.tags ?? []}
       />
 
       <StructuredData 
         type="article" 
-        data={articleData}
+        data={{ title: post.title, description, image, author: authorName, publishedTime: date, modifiedTime: post.updated_at, url }}
       />
 
-      <PageHeader 
-        title={post.title}
-        subtitle="Blog Post" 
-        bgImage="https://images.pexels.com/photos/3861958/pexels-photo-3861958.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2"
-      />
+      <PageHeader page="blog" title={post.title} subtitle={post.excerpt || 'Blog Post'} bgImage={image} />
 
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <div className="mb-8">
-              <Button 
-                variant="ghost" 
-                onClick={handleBack}
-                icon={<ArrowLeft className="h-4 w-4" />}
-                aria-label="Go back to previous page"
+              <Link
+                to="/blog"
+                className="inline-flex items-center px-4 py-2 rounded-md text-gray-700 hover:bg-gray-100 transition-colors"
               >
+                <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Blog
-              </Button>
+              </Link>
             </div>
 
             <article className="bg-white p-8 md:p-10 rounded-lg shadow-md">
               <header className="mb-8">
                 <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">{post.title}</h1>
-                <div className="flex items-center text-gray-600 space-x-4">
+                <div className="flex flex-wrap items-center text-gray-600 gap-x-6 gap-y-2">
                   <div className="flex items-center">
                     <Calendar className="h-4 w-4 mr-2" />
-                    <time dateTime={post.created_at}>
-                      {dayjs(post.created_at).format('MMMM D, YYYY')}
-                    </time>
+                    <time dateTime={date}>{dayjs(date).format('MMMM D, YYYY')}</time>
                   </div>
                   <div className="flex items-center">
-                    <User className="h-4 w-4 mr-2" />
-                    <span>CryptDox Team</span>
+                    {author?.profile_image_url ? (
+                      <img src={author.profile_image_url} alt={authorName} className="h-8 w-8 rounded-full object-cover mr-2" />
+                    ) : (
+                      <User className="h-4 w-4 mr-2" />
+                    )}
+                    <span>
+                      {authorName}
+                      {author?.designation && <span className="text-gray-400"> · {author.designation}</span>}
+                    </span>
                   </div>
                 </div>
+                {post.tags && post.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {post.tags.map((tag) => (
+                      <span key={tag} className="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </header>
 
-              <div className="prose prose-lg max-w-none">
-                {post.content ? (
-                  <ReactQuill
-                    value={post.content}
-                    readOnly={true}
-                    theme="bubble"
-                    modules={{ toolbar: false }}
-                  />
-                ) : (
-                  <p className="text-gray-600">No content available</p>
-                )}
-              </div>
+              {post.content ? (
+                <RichText html={post.content} className="prose prose-lg max-w-none" />
+              ) : (
+                <p className="text-gray-600">No content available</p>
+              )}
             </article>
           </div>
         </div>
