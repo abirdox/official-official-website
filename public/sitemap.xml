@@ -61,33 +61,39 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://cryptdox.com/blog/this-is-my-blog-of-today</loc>
-    <lastmod>2025-05-05</lastmod>
+    <loc>https://cryptdox.com/blog/introducing-kana-map</loc>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://cryptdox.com/blog/blog-post-1</loc>
-    <lastmod>2025-05-03</lastmod>
+    <loc>https://cryptdox.com/blog/why-we-built-crypt-iam</loc>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://cryptdox.com/blog/blog-post-2</loc>
-    <lastmod>2025-05-05</lastmod>
+    <loc>https://cryptdox.com/blog/mumu-rtc-real-time-video</loc>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://cryptdox.com/blog/blog-post-3</loc>
-    <lastmod>2025-05-03</lastmod>
+    <loc>https://cryptdox.com/blog/running-ai-on-our-own-models</loc>
+    <lastmod>2027-01-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://cryptdox.com/blog/blog-post-4</loc>
-    <lastmod>2025-05-03</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://cryptdox.com/careers/full-stack-developer-claude</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://cryptdox.com/careers/ux-designer</loc>
+    <lastmod>2027-01-02</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
 </urlset>
