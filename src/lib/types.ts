@@ -93,6 +93,8 @@ export interface Product {
   is_free: boolean;
   price: number | null;
   currency?: string | null;
+  /** live | beta | coming_soon (batools 099); missing = live. */
+  status?: string | null;
 }
 
 export interface Faq {

@@ -82,6 +82,15 @@ const ProductsPage = () => {
                       transition={{ duration: 0.5, delay: index * 0.1 }}
                       viewport={{ once: true }}
                     >
+                      {/* Availability (batools 099): nothing for live products */}
+                      {product.status === 'beta' || product.status === 'coming_soon' ? (
+                        <span className={`absolute top-3 left-3 z-10 text-xs font-semibold px-3 py-1 rounded-full shadow ${
+                          product.status === 'beta' ? 'bg-amber-400 text-amber-950' : 'bg-gray-900/80 text-white'
+                        }`}>
+                          {product.status === 'beta' ? 'Beta' : 'Coming soon'}
+                        </span>
+                      ) : null}
+
                       {/* Product Image */}
                       {product.image_url ? (
                         <img
@@ -112,7 +121,9 @@ const ProductsPage = () => {
                             <span className="text-gray-900 font-bold">
                               {formatMoney(Number(product.price), product.currency)}
                             </span>
-                          ) : null}
+                          ) : (
+                            <span className="text-sm text-gray-500">Contact for pricing</span>
+                          )}
                         </div>
 
                         <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition-colors">
@@ -146,7 +157,7 @@ const ProductsPage = () => {
                             to={`/contact?product=${encodeURIComponent(product.name)}`}
                             className="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium"
                           >
-                            Learn More
+                            {product.status === 'coming_soon' ? 'Join the waitlist' : 'Learn More'}
                             <ArrowUpRight className="h-4 w-4 ml-1" />
                           </Link>
                         </div>
