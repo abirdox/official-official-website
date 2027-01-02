@@ -1,0 +1,7 @@
+# Netlify only (Cloudflare ignores this file and uses wrangler.jsonc).
+# Every path gets index.html so the app's routes work on a direct visit.
+# Kept here rather than public/_redirects, which Cloudflare rejects.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
